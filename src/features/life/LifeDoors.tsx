@@ -15,6 +15,9 @@ import { placesLine } from '../places/PlacesPage';
 import { usePlaces } from '../places/store';
 import { stageHomeLine } from '../stage/StagePage';
 import { useShows } from '../stage/store';
+import { cvLine } from '../cv/CvPage';
+import { honoursLine } from '../cv/HonoursPage';
+import { useCv } from '../cv/store';
 import { data } from '../../data/store';
 import { useStore } from '../../lib/createStore';
 import { LIFE, LIFE_IDS, type LifeId } from './Frame';
@@ -28,6 +31,7 @@ export function LifeDoors() {
   const media = useMedia();
   const places = usePlaces();
   const shows = useShows();
+  const cv = useCv();
   const st = useStore(data, (x) => x);
   const c = hq.checkIns.find((x) => x.date === today);
   const streak = checkInStreak(hq.checkIns, today);
@@ -38,6 +42,8 @@ export function LifeDoors() {
     media: mediaLine(media, today),
     places: placesLine(places, today),
     stage: stageHomeLine(st, shows, today),
+    honours: honoursLine(cv.honours),
+    cv: cvLine(cv.entries),
   };
   return (
     <section className="h-sec" aria-label="Life">

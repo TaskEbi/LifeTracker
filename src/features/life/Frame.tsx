@@ -1,5 +1,5 @@
 /**
- * The frame the life pages share (Mood, Money, People, Media, Places): a way back to Home's More
+ * The frame the life pages share (Mood, Money, People, Media, Places, Stage, Honours, CV): a way back to Home's More
  * page, a header with the page's kanji, and optional tabs that keep their own addresses.
  */
 import type { CSSProperties, ReactNode } from 'react';
@@ -13,6 +13,8 @@ export const LIFE = {
   media: { k: '観', name: 'Media', c: '#b48cff', blurb: 'Films, shows, anime, manga, music and games' },
   places: { k: '旅', name: 'Places', c: '#5fd39a', blurb: 'Where you’ve been, time outside and where next' },
   stage: { k: '本', name: 'Stage', c: '#ff5a5f', blurb: 'Concerts, tests, matches and races: getting ready, the day, and after' },
+  honours: { k: '賞', name: 'Honours', c: '#ffc94d', blurb: 'Every award, prize, result and certificate' },
+  cv: { k: '歴', name: 'CV', c: '#8fb8ff', blurb: 'Everything you’ve done: school, activities, roles, projects and skills' },
 } as const;
 export type LifeId = keyof typeof LIFE;
 export const LIFE_IDS = Object.keys(LIFE) as LifeId[];

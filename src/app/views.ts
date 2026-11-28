@@ -29,6 +29,8 @@ import { PeoplePage } from '../features/people/PeoplePage';
 import { MediaPage } from '../features/media/MediaPage';
 import { PlacesPage } from '../features/places/PlacesPage';
 import { StagePage } from '../features/stage/StagePage';
+import { HonoursPage } from '../features/cv/HonoursPage';
+import { CvPage } from '../features/cv/CvPage';
 import '../features/atlas/theme.css';
 
 /** Motion brings three.js with it, so it loads only when opened. */
@@ -66,6 +68,8 @@ export const sectionViews: Partial<Record<RouteName, ComponentType>> = {
   media: MediaPage,
   places: PlacesPage,
   stage: StagePage,
+  honours: HonoursPage,
+  cv: CvPage,
   motion: MotionView,
   atlas: AtlasView,
 };
