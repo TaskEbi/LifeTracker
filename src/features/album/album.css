@@ -95,6 +95,7 @@
   color: #f0d6c6;
   font-family: var(--f-mono);
   font-size: 12.5px;
+  text-wrap: balance;
 }
 .al-art {
   overflow: hidden;
@@ -323,6 +324,7 @@
   border: 1px solid var(--rule);
 }
 .al-tab {
+  text-align: center;
   flex: auto;
   padding: 0 10px;
   min-height: 44px;
@@ -344,7 +346,10 @@
 .al-tab[aria-current='page'] span {
   color: inherit;
 }
-@media (max-width: 360px) {
+@media (max-width: 430px) {
+  .al-tab {
+    padding: 0 6px;
+  }
   .al-tab span {
     display: none;
   }
@@ -358,8 +363,11 @@
   gap: 8px;
 }
 .al-daynav__b {
+  display: grid;
+  place-items: center;
   width: 48px;
   height: 48px;
+  padding: 0 0 4px;
   border-radius: 50%;
   font-size: 26px;
   line-height: 1;
@@ -1161,6 +1169,7 @@
   }
 }
 .al-rl__x {
+  text-align: center;
   position: absolute;
   top: max(2px, calc(env(safe-area-inset-top) - 8px));
   right: 22px;
@@ -1660,7 +1669,646 @@
   color: #d3bfae;
 }
 
+.al-rl__title h2.is-month {
+  font-size: min(9.2vw, 96px); /* September fits a phone */
+}
+
+/* ─── favourites ─── */
+.al-print__fav {
+  position: absolute;
+  right: 9px;
+  bottom: 7px;
+  font-size: 15px;
+  line-height: 1;
+  color: #d92b12;
+}
+
+/* ─── the viewer: one photo, the whole screen (opens over any section, so its colours are its own) ─── */
+.al-vw {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  color: #f6ebdf;
+  background: radial-gradient(90% 60% at 88% -4%, #4a1409 0%, transparent 70%), #080504;
+  outline: none;
+  overscroll-behavior: contain;
+  animation: al-in 0.2s ease-out;
+}
+@keyframes al-in {
+  from {
+    opacity: 0;
+  }
+}
+.al-vw__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 48px;
+  align-items: center;
+  gap: 8px;
+}
+.al-vw__day {
+  display: grid;
+  justify-items: start;
+  min-height: 48px;
+  align-content: center;
+  text-align: left;
+}
+.al-vw__day b {
+  font: 800 19px/1.2 'Syne', system-ui, sans-serif;
+}
+.al-vw__day small {
+  font: 400 12px/1.3 'DM Mono', ui-monospace, monospace;
+  color: #ffae5c;
+}
+.al-vw__n {
+  font: 400 13px/1 'DM Mono', ui-monospace, monospace;
+  color: #d3bfae;
+}
+.al-vw__x {
+  text-align: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 18px;
+  background: rgb(255 255 255 / 0.08);
+}
+.al-vw__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.al-vw__stage.is-near {
+  cursor: grab;
+}
+.al-vw__pic {
+  position: relative;
+  display: grid;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  margin: 0;
+  will-change: transform;
+}
+.al-vw__pic.is-still {
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.al-vw__pic.is-next {
+  animation: al-next 0.24s ease-out;
+}
+.al-vw__pic.is-prev {
+  animation: al-prev 0.24s ease-out;
+}
+@keyframes al-next {
+  from {
+    opacity: 0;
+    transform: translateX(46px);
+  }
+}
+@keyframes al-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-46px);
+  }
+}
+.al-vw__pic .al-photo {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  /* the stage, less the bars above and below */
+  max-height: calc(100dvh - 236px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  object-fit: contain;
+  border-radius: 4px;
+  background: #1a110f;
+}
+/* a small original (or a thumbnail while the photo loads) still fills the stage */
+.al-vw__pic img.al-photo {
+  min-width: min(100%, 300px);
+}
+.al-vw__pic .al-clip,
+.al-vw__pic .al-photo--missing {
+  width: min(78vw, 340px);
+  aspect-ratio: 3 / 4;
+}
+.al-vw__pic .al-stamp {
+  font-family: 'DM Mono', ui-monospace, monospace;
+  color: #ffae5c;
+}
+.al-vw__go {
+  text-align: center;
+  position: absolute;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  border-radius: 50%;
+  font-size: 26px;
+  line-height: 1;
+  color: #fff;
+  background: rgb(50 34 28 / 0.6);
+}
+.al-vw__go--prev {
+  left: 0;
+}
+.al-vw__go--next {
+  right: 0;
+}
+.al-vw__cap {
+  display: grid;
+  place-content: center;
+  min-height: 52px;
+  max-height: 88px;
+  margin: 0;
+  overflow-y: auto;
+  text-align: center;
+  font: 400 19px/1.25 'Permanent Marker', 'Marker Felt', cursive;
+  color: #fbeee2;
+  overflow-wrap: anywhere;
+}
+.al-vw__cap.is-none {
+  font: 400 13px/1.3 'DM Mono', ui-monospace, monospace;
+  color: #a99384;
+}
+.al-vw__bar {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.al-vw__bar button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  flex: 1;
+  max-width: 120px;
+  min-height: 60px;
+  border-radius: 14px;
+  font: 700 12px/1.1 'Syne', system-ui, sans-serif;
+  color: #f6ebdf;
+  background: rgb(255 255 255 / 0.07);
+}
+.al-vw__bar button:disabled {
+  opacity: 0.6;
+}
+.al-vw__bar i {
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+}
+.al-vw__bar .is-on {
+  color: #ffb3a3;
+  background: rgb(255 74 42 / 0.2);
+}
+.al-vw__bar .is-on i {
+  color: #ff5a3a;
+  animation: al-beat 0.35s ease-out;
+}
+@keyframes al-beat {
+  40% {
+    transform: scale(1.45);
+  }
+}
+.al-vw__gone {
+  align-self: center;
+  grid-row: 2;
+  text-align: center;
+}
+.al-vw button:focus-visible {
+  outline: 2px solid #ffae5c;
+  outline-offset: 2px;
+}
+
+/* ─── find ─── */
+.al-find {
+  display: grid;
+  gap: 12px;
+}
+.al-find > * {
+  min-width: 0;
+}
+.al-find__q {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.al-find__q .i-input {
+  flex: 1 1 190px;
+  width: auto;
+}
+.al-find__q .al-btn {
+  flex: none;
+}
+.al-find__n {
+  margin: 0 2px;
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  color: var(--al-stamp);
+}
+.al-finds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.al-finds button {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #1a110f;
+}
+.al-finds .al-photo {
+  aspect-ratio: 1;
+  height: auto;
+}
+.al-finds .al-clip__badge {
+  top: 6px;
+  bottom: auto;
+}
+.al-finds button > small {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 14px 6px 5px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  text-align: left;
+  color: #ffd9ae;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+}
+.al-finds button > i {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  font-style: normal;
+  font-size: 15px;
+  color: #ff5a3a;
+  text-shadow: 0 1px 4px #000;
+}
+
+/* ─── the rest of the day ─── */
+.al-story dl {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--r-2);
+  background: var(--rule);
+  border: 1px solid var(--rule);
+}
+.al-story dl > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  padding: 11px 12px;
+  background: var(--surf);
+}
+.al-story dt {
+  font-size: 13px;
+  color: var(--fg-3);
+}
+.al-story dt span {
+  margin-right: 4px;
+  color: var(--al-stamp);
+}
+.al-story dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* ─── months with a reel of their own ─── */
+.al-mreels ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.al-mreel {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--r-2);
+  background: var(--surf);
+  border: 1px solid var(--rule);
+}
+.al-mreel > .al-photo {
+  aspect-ratio: 3 / 4;
+  height: auto;
+  border: 4px solid var(--al-paper);
+}
+.al-mreel .al-clip__badge {
+  display: none;
+}
+.al-mreel h3 {
+  font-family: var(--f-label);
+  font-weight: 800;
+  font-size: 19px;
+}
+.al-mreel small {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: var(--al-stamp);
+}
+.al-mreel p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--fg-3);
+}
+.al-mreel__b {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.al-mreel__b .al-btn {
+  min-height: 44px;
+  padding: 0 16px;
+}
+.al-mreel__b .al-btn--main {
+  box-shadow: none;
+}
+
+/* ─── then and now ─── */
+.al-cmp__frame {
+  position: relative;
+  width: min(100%, 420px);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 8px solid var(--al-paper);
+}
+.al-cmp__frame .al-photo {
+  aspect-ratio: 3 / 4;
+  height: auto;
+}
+.al-cmp__frame .al-cmp__then {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+}
+.al-cmp__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--cut);
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--al-paper);
+  pointer-events: none;
+}
+.al-cmp__line::after {
+  content: '‹ ›';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font: 700 17px/1 var(--f-mono);
+  letter-spacing: -0.2em;
+  text-indent: -0.2em;
+  color: var(--al-ink);
+  background: var(--al-paper);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.5);
+}
+.al-cmp__frame input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.al-cmp__frame:focus-within {
+  outline: 2px solid var(--al-stamp);
+  outline-offset: 3px;
+}
+.al-cmp__tag {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 7px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: #ffd9ae;
+  background: rgb(0 0 0 / 0.6);
+}
+.al-cmp__tag--now {
+  left: auto;
+  right: 8px;
+}
+.al-cmp__picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: min(100%, 420px);
+  margin: 10px auto 0;
+}
+.al-cmp__pick span {
+  display: block;
+  margin: 0 2px 4px;
+  font-size: 12.5px;
+  color: var(--fg-3);
+}
+
+/* ─── bringing old photos in ─── */
+.al-imp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-3);
+  background: linear-gradient(110deg, #2a1310, #1a110f 70%);
+  border: 1px solid rgb(255 110 70 / 0.25);
+}
+.al-imp h3 {
+  font-family: var(--f-label);
+  font-weight: 800;
+  font-size: 17px;
+}
+.al-imp p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--fg-2);
+}
+.al-imp__run {
+  display: grid;
+  gap: 10px;
+}
+.al-imp__bar {
+  display: block;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--surf-3);
+}
+.al-imp__bar i {
+  display: block;
+  height: 100%;
+  background: #ff4a2a;
+  transition: width 0.2s;
+}
+.al-imp__sum {
+  margin: 0;
+  font-size: 18px;
+}
+.al-imp__days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  max-height: 34vh;
+  margin: 10px 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.al-imp__days li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  background: var(--surf-2);
+}
+.al-imp__loose {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule);
+}
+.al-imp__bad {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* ─── a postcard or a poster, before it's saved ─── */
+.al-made {
+  display: grid;
+  place-items: center;
+  /* the whole picture shows without scrolling, however short the screen */
+  width: min(100%, 340px, max(180px, calc((100dvh - 340px) * 0.8)));
+  aspect-ratio: 4 / 5;
+  margin: 4px auto 8px;
+  overflow: clip; /* not hidden: that would let the sheet squash it under the words below */
+  border-radius: 10px;
+  color: #f0d6c6;
+  background: linear-gradient(160deg, #5a1308, #120908);
+}
+.al-made.is-tall {
+  width: min(100%, 270px, max(140px, calc((100dvh - 340px) * 0.5625)));
+  aspect-ratio: 9 / 16;
+}
+.al-made img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: al-in 0.35s ease-out;
+}
+.al-made p {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+}
+
+/* ─── Home's look back (outside the album, so its own colours) ─── */
+.al-fb .h-h2 {
+  min-width: 0;
+}
+.al-fb__open {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 148px;
+  padding: 12px 16px 12px 8px;
+  text-align: left;
+  color: #f6ebdf;
+  background: radial-gradient(80% 120% at 100% 0%, #6a1a0c, #2a0f0a 55%, #150b09);
+  border-radius: 14px;
+}
+.al-fb__stack {
+  position: relative;
+  height: 128px;
+}
+.al-fb__print {
+  position: absolute;
+  top: 8px;
+  left: calc(14px + var(--i) * 8px);
+  z-index: calc(3 - var(--i));
+  width: 88px;
+  padding: 5px 5px 16px;
+  background: #f7f1e8;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.5);
+  transform: rotate(calc(-5deg + var(--i) * 8deg));
+  animation: al-deal 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) calc(var(--i) * 60ms) backwards;
+}
+.al-fb__print .al-photo {
+  aspect-ratio: 1;
+  height: auto;
+}
+@keyframes al-deal {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) rotate(-14deg);
+  }
+}
+.al-fb__t {
+  display: grid;
+  gap: 6px;
+}
+.al-fb__t b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  font: 400 18px/1.25 'Permanent Marker', 'Marker Felt', cursive;
+  overflow-wrap: anywhere;
+}
+.al-fb__t small {
+  font: 400 12px/1.4 'DM Mono', ui-monospace, monospace;
+  color: #ffae5c;
+}
+.al-fb .i-chips {
+  margin-top: 8px;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .al-vw,
+  .al-vw__pic,
+  .al-vw__bar i,
+  .al-made img,
+  .al-fb__print,
   .al-art__glow,
   .al-art__print,
   .al-face__print,
@@ -1672,6 +2320,10 @@
   .al-rl__stage *,
   .al-rl__leader::before {
     animation: none !important;
+  }
+  .al-vw__pic.is-still,
+  .al-imp__bar i {
+    transition: none;
   }
   .al-rl__leader {
     display: none;

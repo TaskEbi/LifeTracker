@@ -2,11 +2,10 @@
  * 秘密基地, the Hideout: a cutaway of an underground base, where each lit room is a tool and its lamp
  * says whether it needs you. Everything in it is worked out from your records.
  */
-import { Fragment, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import { ChannelBar } from '../../app/Shell';
 import { navigate, useRoute } from '../../app/router';
 import { HomeLink } from '../../ui/i/ChannelHead';
-import { Icon } from '../../ui/i/Icon';
 import { FLOORS, ROOMS, useRoomStatus, type RoomId } from './rooms';
 import { HideoutTop, RoomScene } from './Art';
 import { ArenaRoom } from './rooms/Arena';
@@ -32,34 +31,6 @@ import { VaultRoom } from './rooms/Vault';
 import { WarRoom } from './rooms/War';
 import './hq.css';
 import './hq2.css';
-
-export { ROOMS, FLOORS, type RoomId } from './rooms';
-
-/** A room's heading: the same way back from every one. */
-export function RoomHead({ room, children }: { room: RoomId; children?: ReactNode }) {
-  const r = ROOMS[room];
-  return (
-    <>
-      <ChannelBar current="base" />
-      <header className="hq-rh" style={{ '--rc': r.c } as CSSProperties}>
-        <button type="button" className="i-home" onClick={() => navigate('base')}>
-          <Icon name="left" size={18} />
-          <span>Hideout</span>
-        </button>
-        <div className="hq-rh__t">
-          <span className="hq-rh__k" aria-hidden="true">
-            {r.kanji}
-          </span>
-          <div>
-            <h1>{r.name}</h1>
-            <p>{r.blurb}</p>
-          </div>
-        </div>
-        {children}
-      </header>
-    </>
-  );
-}
 
 function Hub() {
   const status = useRoomStatus();

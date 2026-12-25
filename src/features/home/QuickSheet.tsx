@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { navigate, type RouteName } from '../../app/router';
-import { registerSheet, sheetRegistry } from '../../app/sheetRegistry';
+import { canOpen } from '../../app/sheetLoaders';
+import { registerSheet } from '../../app/sheetRegistry';
 import { closeSheet, openSheet } from '../../app/sheets';
 import { sectionInfo } from '../../domain/sections';
 import type { SectionId } from '../../data/types';
@@ -105,7 +106,7 @@ function QuickSheet() {
   const intents = useMemo(() => (q.trim() ? parseScroll(q, ctx) : []), [q, ctx]);
   const understood = hasIntents(intents);
   const run = (c: Cmd) => {
-    if (c.sheet && sheetRegistry.has(c.sheet)) openSheet({ type: c.sheet });
+    if (c.sheet && canOpen(c.sheet)) openSheet({ type: c.sheet });
     else {
       closeSheet();
       navigate(c.route, c.rest ?? []);

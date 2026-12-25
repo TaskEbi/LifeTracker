@@ -16,18 +16,11 @@ import { Photo } from '../album/Photo';
 import { useAlbum } from '../album/store';
 import { crossOff } from '../bucket/actions';
 import { Empty, LifePage } from '../life/Frame';
+import { placesLine } from './line';
 import { saveOuting, savePlace, setOutsideGoal, usePlaces, type PlacesState } from './store';
 import { WorldMap } from './WorldMap';
 import './sheets';
 import './places.css';
-
-/** One line for Home. */
-export function placesLine(s: PlacesState, today: string): string {
-  const week = outsideByWeek(s.outings, today, 1)[0].minutes;
-  const c = countriesBeen(s.places).length;
-  if (!s.places.length && !s.outings.length) return 'Where you’ve been, time outside, where next';
-  return `${formatMinutes(week)} outside this week${c ? ` · ${c} ${c === 1 ? 'country' : 'countries'}` : ''}`;
-}
 
 export function PlacesPage() {
   const route = useRoute();

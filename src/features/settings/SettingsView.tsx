@@ -10,6 +10,7 @@ import { data } from '../../data/store';
 import { TIMED_SECTIONS, type TimedSection } from '../../data/types';
 import { sectionInfo } from '../../domain/sections';
 import { supabase, syncOffReason } from '../../lib/supabase';
+import { forgetKeptPhotos } from '../../lib/photos';
 import { useStore } from '../../lib/createStore';
 import { accent, H2, Source } from '../../ui/i/bits';
 import { Celebrations } from './Celebrations';
@@ -31,6 +32,7 @@ function Account() {
     setLeaving(true);
     await flushSync(8000);
     await supabase.auth.signOut();
+    await forgetKeptPhotos();
   };
   return (
     <div className="i-pnl i-pnl--flush">

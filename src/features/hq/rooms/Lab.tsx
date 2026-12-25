@@ -13,7 +13,7 @@ import { Chips, H2, Source } from '../../../ui/i/bits';
 import { Bars } from '../../../ui/i/charts';
 import { Sheet } from '../../../ui/i/Sheet';
 import { CheckInCard } from '../HomeCards';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { saveExperiment, useHq } from '../store';
 
 const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];

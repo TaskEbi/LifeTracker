@@ -34,6 +34,8 @@ export interface Shot {
   caption: string;
   /** The day's cover memory. */
   star: boolean;
+  /** Marked as a favourite (any photo, any number a day). Rows from before 25 Dec 2026 don't have it. */
+  fav: boolean;
   /** When it was taken (ISO), for ordering within a day. */
   at: string;
   /** Save order (the row's sort_order), for shots taken in the same instant. */
@@ -56,6 +58,7 @@ export function shotOf(r: { id: string; data: Record<string, unknown>; created_a
     thumb: typeof d.thumb === 'string' && d.thumb.startsWith('data:image/') ? d.thumb : null,
     caption: typeof d.caption === 'string' ? d.caption.slice(0, CAPTION_MAX) : '',
     star: d.star === true,
+    fav: d.fav === true,
     at: typeof d.at === 'string' ? d.at : r.created_at,
     seq: Number(r.sort_order) || 0,
     video,
@@ -193,11 +196,16 @@ export function yearInPhotos(days: Map<string, AlbumDay>, year: number): YearInP
 
 /** Up to `n` memories of a month for the reel: covers first, then the ones with words, then spread over the month. */
 export function monthPicks(days: Map<string, AlbumDay>, year: number, month: number, n = 4): Shot[] {
-  const prefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
-  const list = [...days.values()].filter((d) => d.date.startsWith(prefix)).sort((a, b) => a.date.localeCompare(b.date));
+  const first = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+  return rangePicks(days, first, `${first.slice(0, 8)}31`, n);
+}
+
+/** The same for any stretch of days, both ends included. */
+export function rangePicks(days: Map<string, AlbumDay>, from: string, to: string, n = 4): Shot[] {
+  const list = [...days.values()].filter((d) => d.date >= from && d.date <= to).sort((a, b) => a.date.localeCompare(b.date));
   const all = list.flatMap((d) => d.memories);
   if (all.length <= n) return all;
-  const score = (s: Shot) => (s.star ? 2 : 0) + (s.caption ? 1 : 0);
+  const score = (s: Shot) => (s.fav ? 2 : 0) + (s.star ? 2 : 0) + (s.caption ? 1 : 0);
   const picked: Shot[] = [];
   // one per day first, best-scored days spread across the month
   const covers = list.map((d) => coverOf(d)).filter((s): s is Shot => !!s);

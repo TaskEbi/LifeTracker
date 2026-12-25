@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, type ComponentType, type ReactNode } from 'react';
+import { useEffect, useRef, type ComponentType, type ReactNode } from 'react';
 import { useProgress, useQuests } from '../data/lt';
 import { data } from '../data/store';
 import { SECTIONS, SYSTEM_KANJI } from '../domain/sections';
@@ -14,13 +14,15 @@ import { SheetHost } from './SheetHost';
 import { Doors } from './Doors';
 import { Home } from '../features/home/Home';
 import { FocusPill } from '../features/focus/FocusSheet';
-import { sectionViews } from './views';
+import { Fault } from './Fault';
+import { preloadScreens, sectionViews } from './views';
 import { loadSectionFonts, type LookId } from './sectionLook';
+import { onDemand } from '../lib/onDemand';
 import { resolveTheme } from './theme';
 import { useSpecialMoments } from './specialMoments';
-
 import { AuraGate } from '../features/game/AuraGate';
-const Cabinet = lazy(() => import('../features/cabinet/CabinetChannel'));
+
+const Cabinet = onDemand(() => import('../features/cabinet/CabinetChannel').then((m) => m.default), 'CH09 · opening the cabinet…');
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
@@ -220,6 +222,7 @@ function useSectionLook(sect: LookId | null) {
 
 export function Shell() {
   useSpecialMoments();
+  useEffect(preloadScreens, []);
   const route = useRoute();
   const dir = useRouteDir();
   const View: ComponentType | undefined = route.name === 'home' ? Home : sectionViews[route.name];
@@ -233,14 +236,14 @@ export function Shell() {
       <Rail current={route.name} rest={route.rest} />
       {isCabinet ? (
         <div className="i-cabinet-host">
-          <Suspense fallback={<p className="i-loading">CH09 · opening the cabinet…</p>}>
+          <Fault>
             <Cabinet />
-          </Suspense>
+          </Fault>
         </div>
       ) : (
         <main className="i-main" id="main">
           <div className="i-view" data-dir={dir} key={`${route.name}/${route.rest.join('/')}`} style={(SECTION_IDS as readonly string[]).includes(route.name) ? accent(route.name as never) : undefined}>
-            {View ? <View /> : <Home />}
+            <Fault>{View ? <View /> : <Home />}</Fault>
           </div>
         </main>
       )}
@@ -249,9 +252,16 @@ export function Shell() {
       <SheetHost />
       <Toasts />
       <RewardOverlay />
-      <CelebrationLayer />
-      <AuraGate />
-      <Doors name={route.name} />
+      {/* decoration: if one of these breaks, it goes quietly and the app carries on */}
+      <Fault quiet>
+        <CelebrationLayer />
+      </Fault>
+      <Fault quiet>
+        <AuraGate />
+      </Fault>
+      <Fault quiet>
+        <Doors name={route.name} />
+      </Fault>
     </div>
   );
 }

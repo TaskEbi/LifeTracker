@@ -14,7 +14,7 @@ import { H2, Meter, Picks } from '../../../ui/i/bits';
 import { Sheet } from '../../../ui/i/Sheet';
 import { linesIn } from '../../reading/actions';
 import { subjectsOf } from '../../study/model';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { gradeCard, hqOf, saveCard, useHq } from '../store';
 
 const GRADE_LABEL: Record<Grade, string> = { again: 'Again', hard: 'Hard', good: 'Good', easy: 'Easy' };

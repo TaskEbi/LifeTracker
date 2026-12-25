@@ -11,17 +11,10 @@ import { DOING, MEDIA_TYPES, pickNext, progressLabel, stepOn, TYPE_ICON, UNIT, y
 import { H2, Meter } from '../../ui/i/bits';
 import { Bars } from '../../ui/i/charts';
 import { Empty, LifePage } from '../life/Frame';
+import { mediaLine } from './line';
 import { patchMedia, useMedia } from './store';
 import './sheets';
 import './media.css';
-
-/** One line for Home. */
-export function mediaLine(items: MediaItem[], today: string): string {
-  const on = items.filter((m) => m.state === 'On it');
-  if (on.length) return `${DOING[on[0].type]} ${on[0].title}${on.length > 1 ? ` + ${on.length - 1} more` : ''}`;
-  const y = yearInMedia(items, Number(today.slice(0, 4))).finished;
-  return items.length ? `${y} finished this year` : 'Films, shows, anime, manga, music, games';
-}
 
 const stars = (n: number | null) => (n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '');
 

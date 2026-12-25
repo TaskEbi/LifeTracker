@@ -5,14 +5,18 @@
  * tap the left edge to go back. Opens on 31 Dec; before that it can be watched as a labelled preview.
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { addDays, shortDay } from '../../domain/log/dates';
-import { daysInYear, frameMs, monthPicks, MONTH_NAMES, stamp, tileOf, yearInPhotos, dayOfYear, type AlbumDay, type Shot } from '../../domain/album/album';
+import { addDays, daysBetween, monthEnd, shortDay } from '../../domain/log/dates';
+import { daysInYear, frameMs, monthPicks, rangePicks, MONTH_NAMES, stamp, tileOf, yearInPhotos, dayOfYear, type AlbumDay, type Shot } from '../../domain/album/album';
+import { daysOfMonth } from '../../domain/album/recall';
+import { openSheet } from '../../app/sheets';
+import { useDialog } from '../../ui/i/useDialog';
 import { photoUrl } from '../../lib/photos';
 import { toast } from '../../data/ui';
 import { Photo } from './Photo';
-import { recordFaces, saveFile, videoType } from './video';
+import { saveFile } from './save';
+import { recordFaces, videoType } from './video';
 
-type Scene = { k: 'title' } | { k: 'count' } | { k: 'faces' } | { k: 'thennow' } | { k: 'month'; m: number; picks: Shot[] } | { k: 'numbers' } | { k: 'mosaic' } | { k: 'end' };
+type Scene = { k: 'title' } | { k: 'count' } | { k: 'faces' } | { k: 'thennow' } | { k: 'month'; no: string; name: string; picks: Shot[] } | { k: 'numbers' } | { k: 'mosaic' } | { k: 'end' };
 
 const reduced = () => {
   try {
@@ -22,20 +26,35 @@ const reduced = () => {
   }
 };
 
-/** Full-size URLs for the faces, fetched one after another while the opening plays. */
+/** Full-size URLs for the faces, fetched a few at a time while the opening plays. */
 function useUrls(shots: Shot[]) {
   const [urls, setUrls] = useState<Map<string, string>>(new Map());
   useEffect(() => {
     let live = true;
-    void (async () => {
-      for (const s of shots) {
-        if (!live) return;
+    const got = new Map<string, string>();
+    let shown = 0;
+    const show = () => {
+      if (!live || got.size === shown) return;
+      shown = got.size;
+      setUrls(new Map(got));
+    };
+    // handed over in batches: a year of faces would otherwise redraw the show 365 times
+    const beat = window.setInterval(show, 250);
+    let next = 0;
+    const work = async () => {
+      while (live && next < shots.length) {
+        const s = shots[next++];
         const u = await photoUrl(s.path);
-        if (u && live) setUrls((m) => new Map(m).set(s.id, u));
+        if (u) got.set(s.id, u);
       }
-    })();
+    };
+    void Promise.all([work(), work(), work(), work()]).then(() => {
+      show();
+      window.clearInterval(beat);
+    });
     return () => {
       live = false;
+      window.clearInterval(beat);
     };
   }, [shots]);
   return urls;
@@ -58,7 +77,7 @@ function CountUp({ to, ms = 1400 }: { to: number; ms?: number }) {
   return <>{n}</>;
 }
 
-function Faces({ faces, urls, year }: { faces: Shot[]; urls: Map<string, string>; year: number }) {
+function Faces({ faces, urls, along }: { faces: Shot[]; urls: Map<string, string>; along: (s: Shot) => number }) {
   const [i, setI] = useState(0);
   const ms = frameMs(faces.length);
   useEffect(() => {
@@ -77,7 +96,7 @@ function Faces({ faces, urls, year }: { faces: Shot[]; urls: Map<string, string>
       ))}
       <span className="al-rl__stamp">{stamp(cur.date)}</span>
       <span className="al-rl__yearbar" aria-hidden="true">
-        <i style={{ width: `${(dayOfYear(cur.date) / daysInYear(year)) * 100}%` }} />
+        <i style={{ width: `${along(cur) * 100}%` }} />
       </span>
       <span className="al-rl__n">
         {i + 1}/{faces.length}
@@ -86,12 +105,10 @@ function Faces({ faces, urls, year }: { faces: Shot[]; urls: Map<string, string>
   );
 }
 
-function Mosaic({ days, year }: { days: Map<string, AlbumDay>; year: number }) {
-  const total = daysInYear(year);
-  const cols = Math.ceil(Math.sqrt(total));
+function Mosaic({ days, from, total, cols }: { days: Map<string, AlbumDay>; from: string; total: number; cols: number }) {
   const cells = [];
   for (let i = 0; i < total; i++) {
-    const date = addDays(`${year}-01-01`, i);
+    const date = addDays(from, i);
     const tile = tileOf(days.get(date));
     const r = Math.floor(i / cols);
     const c = i % cols;
@@ -108,19 +125,35 @@ function Mosaic({ days, year }: { days: Map<string, AlbumDay>; year: number }) {
   );
 }
 
-export function ReelPlayer({ days, year, preview, onClose }: { days: Map<string, AlbumDay>; year: number; preview: boolean; onClose: () => void }) {
+/** The year's reel, or one month's when `month` ("2026-11") is given: shorter, week by week. */
+export function ReelPlayer({ days: all, year, month, preview = false, onClose }: { days: Map<string, AlbumDay>; year: number; month?: string; preview?: boolean; onClose: () => void }) {
+  const days = useMemo(() => (month ? daysOfMonth(all, month) : all), [all, month]);
   const y = useMemo(() => yearInPhotos(days, year), [days, year]);
+  const from = month ? `${month}-01` : `${year}-01-01`;
+  const total = month ? daysBetween(from, monthEnd(from)).length : daysInYear(year);
+  const name = month ? MONTH_NAMES[Number(month.slice(5)) - 1] : String(year);
+  const title = month ? `${name} ${year}` : name;
+  const along = (s: Shot) => (month ? Number(s.date.slice(8)) : dayOfYear(s.date)) / total;
   const scenes = useMemo<Scene[]>(() => {
     const out: Scene[] = [{ k: 'title' }, { k: 'count' }];
     if (y.faces.length >= 2) out.push({ k: 'faces' }, { k: 'thennow' });
-    for (let m = 0; m < 12; m++) {
-      const picks = monthPicks(days, year, m, 4);
-      if (picks.length) out.push({ k: 'month', m, picks });
+    if (month) {
+      for (let d = 1, w = 1; d <= total; d += 7, w++) {
+        const to = d + 13 > total ? total : d + 6; // the last days join the fourth week
+        const picks = rangePicks(days, `${month}-${String(d).padStart(2, '0')}`, `${month}-${String(to).padStart(2, '0')}`, 4);
+        if (picks.length) out.push({ k: 'month', no: String(w).padStart(2, '0'), name: `Week ${['one', 'two', 'three', 'four'][w - 1]}`, picks });
+        if (to === total) break;
+      }
+    } else {
+      for (let m = 0; m < 12; m++) {
+        const picks = monthPicks(days, year, m, 4);
+        if (picks.length) out.push({ k: 'month', no: String(m + 1).padStart(2, '0'), name: MONTH_NAMES[m], picks });
+      }
     }
     if (y.days) out.push({ k: 'numbers' }, { k: 'mosaic' });
     out.push({ k: 'end' });
     return out;
-  }, [days, year, y]);
+  }, [days, year, month, total, y]);
   const urls = useUrls(y.faces);
   const [at, setAt] = useState(0);
   const [run, setRun] = useState(0);
@@ -136,21 +169,15 @@ export function ReelPlayer({ days, year, preview, onClose }: { days: Map<string,
     return () => window.clearTimeout(t);
   }, [at, run]);
 
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  useDialog(box, onClose, '');
   useEffect(() => {
-    box.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeRef.current();
-      else if (e.key === 'ArrowRight' || e.key === ' ') setAt((a) => Math.min(scenes.length - 1, a + 1));
+      if (e.key === ' ' && (e.target as Element | null)?.closest?.('button')) return; // the button's own key
+      if (e.key === 'ArrowRight' || e.key === ' ') setAt((a) => Math.min(scenes.length - 1, a + 1));
       else if (e.key === 'ArrowLeft') setAt((a) => Math.max(0, a - 1));
     };
     document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [scenes.length]);
 
   const tap = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -170,7 +197,7 @@ export function ReelPlayer({ days, year, preview, onClose }: { days: Map<string,
     stop.current = ctl;
     setMaking({ done: 0 });
     try {
-      const { blob, name } = await recordFaces(y.faces, year, { signal: ctl.signal, onProgress: (done) => setMaking({ done }) });
+      const { blob, name } = await recordFaces(y.faces, year, { signal: ctl.signal, onProgress: (done) => setMaking({ done }), ...(month ? { title, along } : {}) });
       setMaking(null);
       const how = await saveFile(blob, name);
       toast(how === 'shared' ? 'Video ready' : `Saved ${name}`);
@@ -185,7 +212,7 @@ export function ReelPlayer({ days, year, preview, onClose }: { days: Map<string,
   const busiestDay = y.busiest ? days.get(y.busiest.date) : undefined;
 
   return (
-    <div className="al-rl" role="dialog" aria-modal="true" aria-label={`${year} reel`} tabIndex={-1} ref={box} onClick={tap} data-scene={scene.k}>
+    <div className="al-rl" role="dialog" aria-modal="true" aria-label={`${title} reel`} tabIndex={-1} ref={box} onClick={tap} data-scene={scene.k}>
       <div className="al-rl__bars" aria-hidden="true">
         {scenes.map((s, i) => (
           <i key={i} className={i < at ? 'is-done' : i === at ? 'is-now' : ''} style={i === at && s.k !== 'end' ? ({ '--dur': `${dur(s)}ms` } as CSSProperties) : undefined} />
@@ -207,10 +234,10 @@ export function ReelPlayer({ days, year, preview, onClose }: { days: Map<string,
                 </span>
               ))}
             </div>
-            <h2>
+            <h2 className={month ? 'is-month' : undefined}>
               <small>LifeTracker presents</small>
-              {year}
-              <em>a year on film</em>
+              {name}
+              <em>{month ? `${year}, a month on film` : 'a year on film'}</em>
             </h2>
           </div>
         )}
@@ -227,7 +254,7 @@ export function ReelPlayer({ days, year, preview, onClose }: { days: Map<string,
           </div>
         )}
 
-        {scene.k === 'faces' && <Faces faces={y.faces} urls={urls} year={year} />}
+        {scene.k === 'faces' && <Faces faces={y.faces} urls={urls} along={along} />}
 
         {scene.k === 'thennow' && first && last && (
           <div className="al-rl__tn">
@@ -247,8 +274,8 @@ export function ReelPlayer({ days, year, preview, onClose }: { days: Map<string,
         {scene.k === 'month' && (
           <div className="al-rl__month">
             <h2>
-              <small>{String(scene.m + 1).padStart(2, '0')}</small>
-              {MONTH_NAMES[scene.m]}
+              <small>{scene.no}</small>
+              {scene.name}
             </h2>
             <ul>
               {scene.picks.map((s, i) => (
@@ -277,7 +304,7 @@ export function ReelPlayer({ days, year, preview, onClose }: { days: Map<string,
                   {y.memories} <small>{y.captions ? `${y.captions} with words` : 'pictures'}</small>
                 </dd>
               </div>
-              {y.topMonth !== null && (
+              {!month && y.topMonth !== null && (
                 <div style={{ '--i': 2 } as CSSProperties}>
                   <dt>Most on film</dt>
                   <dd>
@@ -300,9 +327,9 @@ export function ReelPlayer({ days, year, preview, onClose }: { days: Map<string,
 
         {scene.k === 'mosaic' && (
           <div className="al-rl__mos">
-            <Mosaic days={days} year={year} />
+            <Mosaic days={days} from={from} total={total} cols={month ? 7 : Math.ceil(Math.sqrt(total))} />
             <p>
-              <b>{year}</b>, every day of it
+              <b>{name}</b>, every day of it
             </p>
           </div>
         )}
@@ -310,7 +337,7 @@ export function ReelPlayer({ days, year, preview, onClose }: { days: Map<string,
         {scene.k === 'end' && (
           <div className="al-rl__end">
             <h2>
-              That was {year}.<small>{preview ? `The full reel opens on 31 Dec.` : `See you in ${year + 1}.`}</small>
+              That was {name}.<small>{month ? `${y.days} days kept.` : preview ? `The full reel opens on 31 Dec.` : `See you in ${year + 1}.`}</small>
             </h2>
             <div className="al-rl__endbtns">
               <button
@@ -337,6 +364,18 @@ export function ReelPlayer({ days, year, preview, onClose }: { days: Map<string,
                 ) : (
                   <p className="al-rl__small">This browser can’t make a video of the faces.</p>
                 ))}
+              {month && (
+                <button
+                  type="button"
+                  className="al-btn"
+                  onClick={() => {
+                    onClose();
+                    openSheet({ type: 'album-card', month });
+                  }}
+                >
+                  Make a poster of {name}
+                </button>
+              )}
               <button type="button" className="al-btn" onClick={onClose}>
                 Close
               </button>

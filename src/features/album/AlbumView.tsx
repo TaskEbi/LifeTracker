@@ -1,11 +1,13 @@
 /**
  * 写 Album: a photo of your face every day and a few memories, kept like prints in a darkroom.
  * /album is today, /album/day/<date> any day before it, /album/sheet the year as contact sheets,
- * /album/reel the year's reel (opens on 31 Dec; a labelled sneak peek before that).
+ * /album/find every photo with a search, /album/reel the year's reel (opens on 31 Dec; a labelled
+ * sneak peek before that), the finished months' reels, and then and now.
  */
-import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ChannelBar } from '../../app/Shell';
 import { navigate, useRoute } from '../../app/router';
+import { sheetLoaders } from '../../app/sheetLoaders';
 import { openSheet } from '../../app/sheets';
 import { useToday } from '../../data/lt';
 import { data } from '../../data/store';
@@ -19,7 +21,6 @@ import {
   MEMORIES_PER_DAY,
   MONTH_NAMES,
   VIDEO_MAX_SECONDS,
-  onThisDay,
   reelOpen,
   reelOpensOn,
   stamp,
@@ -28,11 +29,17 @@ import {
   type AlbumDay,
   type Shot,
 } from '../../domain/album/album';
+import { dayShots, flashbacks, monthsOnFilm, MONTH_REEL_MIN } from '../../domain/album/recall';
 import { addDays, daysBetween, isDate, longDay, monthEnd, relativeDay, shortDay, weekdayIndex } from '../../domain/log/dates';
 import { useStore } from '../../lib/createStore';
+import { preloadAll } from '../../lib/onDemand';
 import { HomeLink } from '../../ui/i/ChannelHead';
 import { AlbumArt } from './Art';
 import { FaceCamera } from './Camera';
+import { Compare } from './Compare';
+import { DayStory } from './DayStory';
+import { openPhotos } from './door';
+import { Find } from './Find';
 import { Photo } from './Photo';
 import { ReelPlayer } from './Reel';
 import { addClip, addShot, useAlbum } from './store';
@@ -43,6 +50,7 @@ import './album.css';
 const TABS = [
   { id: '', label: 'Today', k: '今' },
   { id: 'sheet', label: 'Contact sheet', k: '帳' },
+  { id: 'find', label: 'Find', k: '探' },
   { id: 'reel', label: 'Reel', k: '映' },
 ] as const;
 
@@ -58,7 +66,9 @@ export function AlbumView() {
   const route = useRoute();
   const today = useToday();
   const { days, shots } = useAlbum();
-  const tab = route.rest[0] === 'sheet' ? 'sheet' : route.rest[0] === 'reel' ? 'reel' : '';
+  // a tap on a print should open it at once: fetch the viewer and its sheets while the page is being looked at
+  useEffect(() => preloadAll(['album-view', 'album-shot', 'album-card', 'album-import'].map((t) => sheetLoaders[t]), 300), []);
+  const tab = TABS.find((t) => t.id && t.id === route.rest[0])?.id ?? '';
   const dayParam = route.rest[0] === 'day' && isDate(route.rest[1]) && route.rest[1] <= today ? route.rest[1] : null;
   const streak = useMemo(() => albumStreak(days.keys(), today), [days, today]);
   const year = Number(today.slice(0, 4));
@@ -97,7 +107,7 @@ export function AlbumView() {
         ))}
       </nav>
 
-      {tab === 'sheet' ? <ContactSheet days={days} today={today} /> : tab === 'reel' ? <ReelPage days={days} today={today} shots={shots} /> : <Day date={dayParam ?? today} today={today} days={days} />}
+      {tab === 'sheet' ? <ContactSheet days={days} today={today} /> : tab === 'find' ? <Find shots={shots} /> : tab === 'reel' ? <ReelPage days={days} today={today} shots={shots} /> : <Day date={dayParam ?? today} today={today} days={days} />}
     </div>
   );
 }
@@ -114,7 +124,7 @@ function Day({ date, today, days }: { date: string; today: string; days: Map<str
   const memories = day?.memories ?? [];
   const room = MEMORIES_PER_DAY - memories.length;
   const ghost = useMemo(() => lastFaceBefore(days, date), [days, date]);
-  const past = isToday ? onThisDay(days, today) : [];
+  const past = useMemo(() => (isToday ? flashbacks(days, today) : []), [isToday, days, today]);
 
   const addFiles = async (files: File[]) => {
     const take = files.slice(0, Math.max(0, room));
@@ -160,7 +170,7 @@ function Day({ date, today, days }: { date: string; today: string; days: Map<str
 
       <section className="al-face" aria-label={isToday ? 'Today’s face' : 'The face of the day'}>
         {day?.face ? (
-          <button type="button" className="al-face__print" onClick={() => openSheet({ type: 'album-shot', id: day.face!.id })} aria-label={`Face, ${shortDay(date)}${day.face.caption ? `: ${day.face.caption}` : ''}`}>
+          <button type="button" className="al-face__print" onClick={() => openPhotos(dayShots(day), day.face!.id)} aria-label={`Face, ${shortDay(date)}${day.face.caption ? `: ${day.face.caption}` : ''}`}>
             <Photo shot={day.face} />
             <span className="al-stamp">{stamp(date)}</span>
             {day.face.caption && <span className="al-face__cap">{day.face.caption}</span>}
@@ -191,12 +201,17 @@ function Day({ date, today, days }: { date: string; today: string; days: Map<str
         <ul className="al-prints" aria-label={`Memories, ${shortDay(date)}`}>
           {memories.map((m, i) => (
             <li key={m.id} className="al-print" style={{ '--r': `${((i * 41) % 9) - 4}deg` } as CSSProperties}>
-              <button type="button" onClick={() => openSheet({ type: 'album-shot', id: m.id })} aria-label={`Memory ${i + 1}${m.video ? `, video${m.dur ? ` ${clipLength(m.dur)}` : ''}` : ''}${m.caption ? `: ${m.caption}` : ''}${m.star ? ' (cover)' : ''}`}>
+              <button type="button" onClick={() => openPhotos(dayShots(day), m.id)} aria-label={`Memory ${i + 1}${m.video ? `, video${m.dur ? ` ${clipLength(m.dur)}` : ''}` : ''}${m.caption ? `: ${m.caption}` : ''}${m.star ? ' (cover)' : ''}${m.fav ? ' (favourite)' : ''}`}>
                 <Photo shot={m} />
                 <span className="al-print__cap">{m.caption || ' '}</span>
                 {m.star && (
                   <span className="al-print__star" aria-hidden="true">
                     ★
+                  </span>
+                )}
+                {m.fav && (
+                  <span className="al-print__fav" aria-hidden="true">
+                    ♥
                   </span>
                 )}
               </button>
@@ -236,6 +251,8 @@ function Day({ date, today, days }: { date: string; today: string; days: Map<str
         )}
       </section>
 
+      <DayStory date={date} />
+
       <section className="al-strip" aria-label="The last two weeks">
         <ol>
           {strip.map((d) => {
@@ -256,20 +273,20 @@ function Day({ date, today, days }: { date: string; today: string; days: Map<str
         <section className="al-otd" aria-labelledby="al-otd-h">
           <div className="al-h2">
             <h2 id="al-otd-h">
-              <span aria-hidden="true">昔</span> On this day
+              <span aria-hidden="true">昔</span> Looking back
             </h2>
           </div>
           <ul>
-            {past.map(({ years, day: d }) => {
+            {past.map(({ label, day: d }) => {
               const s = tileOf(d, 'face');
               return (
                 <li key={d.date}>
                   <button type="button" onClick={() => navigate('album', ['day', d.date])}>
                     {s && <Photo shot={s} small />}
                     <span>
-                      <b>{years === 1 ? 'A year ago' : `${years} years ago`}</b>
+                      <b>{label}</b>
                       <small>
-                        {shortDay(d.date)} · {d.face ? 'face' : ''}
+                        {shortDay(d.date, today)} · {d.face ? 'face' : ''}
                         {d.face && d.memories.length ? ' + ' : ''}
                         {d.memories.length ? `${d.memories.length} ${d.memories.length === 1 ? 'memory' : 'memories'}` : ''}
                       </small>
@@ -382,6 +399,15 @@ function ContactSheet({ days, today }: { days: Map<string, AlbumDay>; today: str
           </div>
         );
       })}
+      <div className="al-imp">
+        <div>
+          <h3>Photos from before?</h3>
+          <p>Choose a pile of old ones and each lands on the day it was taken.</p>
+        </div>
+        <button type="button" className="al-btn" onClick={() => openSheet({ type: 'album-import' })}>
+          Bring in old photos
+        </button>
+      </div>
     </section>
   );
 }
@@ -396,7 +422,9 @@ function ReelPage({ days, today, shots }: { days: Map<string, AlbumDay>; today: 
   const year = years.includes(asked) ? asked : thisYear;
   const open = reelOpen(year, today);
   const y = useMemo(() => yearInPhotos(days, year), [days, year]);
-  const [playing, setPlaying] = useState<null | 'full' | 'peek'>(null);
+  const [playing, setPlaying] = useState<null | 'full' | 'peek' | string>(null);
+  const months = useMemo(() => monthsOnFilm(days, today).filter((m) => m.year === year), [days, today, year]);
+  const faces = useMemo(() => [...days.values()].flatMap((d) => (d.face ? [d.face] : [])), [days]);
   const n = daysToReel(year, today);
   const sofar = year === thisYear ? daysBetween(`${year}-01-01`, today).length : daysInYear(year);
 
@@ -465,6 +493,46 @@ function ReelPage({ days, today, shots }: { days: Map<string, AlbumDay>; today: 
         </dl>
       )}
 
+      {months.length > 0 && (
+        <section className="al-mreels" aria-labelledby="al-mreels-h">
+          <div className="al-h2">
+            <h2 id="al-mreels-h">
+              <span aria-hidden="true">月</span> Month by month
+            </h2>
+          </div>
+          <ul>
+            {months.map((m) => {
+              const over = !today.startsWith(m.id);
+              return (
+                <li key={m.id} className="al-mreel">
+                  {m.cover && <Photo shot={m.cover} small />}
+                  <div>
+                    <h3>{m.name}</h3>
+                    <small>
+                      {m.days} {m.days === 1 ? 'day' : 'days'} · {m.photos} {m.photos === 1 ? 'photo' : 'photos'}
+                    </small>
+                    {m.open ? (
+                      <span className="al-mreel__b">
+                        <button type="button" className="al-btn al-btn--main" onClick={() => setPlaying(m.id)} aria-label={`Play ${m.name}`}>
+                          ▶ Play
+                        </button>
+                        <button type="button" className="al-btn" onClick={() => openSheet({ type: 'album-card', month: m.id })} aria-label={`${m.name} poster`}>
+                          Poster
+                        </button>
+                      </span>
+                    ) : (
+                      <p>{over ? `A month needs ${MONTH_REEL_MIN} days for a reel` : 'Its reel opens when the month is over'}</p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <Compare faces={faces} />
+
       {open && y.faces.length > 0 && (
         <div className="al-faces">
           <h3>Every face</h3>
@@ -480,7 +548,7 @@ function ReelPage({ days, today, shots }: { days: Map<string, AlbumDay>; today: 
         </div>
       )}
 
-      {playing && <ReelPlayer days={days} year={year} preview={playing === 'peek'} onClose={() => setPlaying(null)} />}
+      {playing && <ReelPlayer days={days} year={year} month={playing.includes('-') ? playing : undefined} preview={playing === 'peek'} onClose={() => setPlaying(null)} />}
     </section>
   );
 }

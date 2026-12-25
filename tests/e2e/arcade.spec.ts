@@ -53,7 +53,7 @@ test('arcade: logging earns dice and casts; rolls, casts and bingo lines are sav
 
   // Bingo: three sessions a day in violin, coding and study fill several cells by Thursday.
   const marked = page.locator('.ar-cell.is-marked');
-  expect(await marked.count()).toBeGreaterThan(2);
+  await expect.poll(() => marked.count()).toBeGreaterThan(2);
 
   // Sugoroku: four active days of three sections = at least two dice a day.
   await page.getByRole('navigation', { name: 'Arcade games' }).getByRole('button', { name: /Sugoroku/ }).click();

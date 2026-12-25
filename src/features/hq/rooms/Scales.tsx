@@ -8,7 +8,7 @@ import { flipPoints, isClose, rankOptions, UNI_CRITERIA, type Criterion, type De
 import { useStore } from '../../../lib/createStore';
 import { uuid } from '../../../lib/random';
 import { H2, Stepper } from '../../../ui/i/bits';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { saveDecision, useHq } from '../store';
 
 function Editor({ d }: { d: Decision }) {

@@ -1,14 +1,15 @@
 /** 日課: small things on a cue, with a chain that survives one missed day. */
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
 import { registerSheet } from '../../../app/sheetRegistry';
 import { closeSheet, openSheet, type SheetSpec } from '../../../app/sheets';
 import { useToday } from '../../../data/lt';
 import { deleteRecord, setArchived } from '../../../data/records';
-import { appliesOn, chainOf, RITUAL_IDEAS, SLOTS, type Ritual, type RitualSlot } from '../../../domain/hq/rituals';
+import { appliesOn, chainOf, RITUAL_IDEAS, SLOTS, type RitualSlot } from '../../../domain/hq/rituals';
 import { H2, Picks } from '../../../ui/i/bits';
 import { Sheet } from '../../../ui/i/Sheet';
-import { RoomHead } from '../HqView';
-import { saveRitual, toggleRitual, useHq } from '../store';
+import { RitualRow } from '../RitualRow';
+import { RoomHead } from '../RoomHead';
+import { saveRitual, useHq } from '../store';
 
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -71,34 +72,6 @@ function RitualSheet({ spec }: { spec: SheetSpec }) {
   );
 }
 registerSheet('hq-ritual', RitualSheet);
-
-/** One ritual: the big tick, its cue, its chain. */
-export function RitualRow({ r, today, compact }: { r: Ritual; today: string; compact?: boolean }) {
-  const hq = useHq();
-  const c = useMemo(() => chainOf(r, hq.ritualDays, today), [r, hq.ritualDays, today]);
-  const done = hq.ritualDays.get(today)?.has(r.id) ?? false;
-  return (
-    <div className={`hq-rit${done ? ' is-done' : ''}`}>
-      <button type="button" role="checkbox" aria-checked={done} className="hq-rit__ck" onClick={() => toggleRitual(r.id, today)} aria-label={`Done: ${r.title}`}>
-        {done ? '✓' : ''}
-      </button>
-      <button type="button" className="hq-rit__t" onClick={() => openSheet({ type: 'hq-ritual', editId: r.id })}>
-        <b>{r.title}</b>
-        {r.cue && <small>{r.cue}</small>}
-      </button>
-      {!compact && (
-        <span className="hq-rit__chain" role="img" aria-label={`Last 14 days: ${c.recent.filter((x) => x === true).length} done`}>
-          {c.recent.map((x, i) => (
-            <i key={i} className={x === true ? 'is-on' : x === false ? 'is-miss' : ''} style={{ '--i': i } as CSSProperties} />
-          ))}
-        </span>
-      )}
-      <span className={`hq-rit__n i-mono${c.held ? ' is-held' : ''}`} title={c.held ? 'One missed day: do it today or the chain breaks' : undefined}>
-        {c.n}
-      </span>
-    </div>
-  );
-}
 
 export function RitualsRoom() {
   const today = useToday();

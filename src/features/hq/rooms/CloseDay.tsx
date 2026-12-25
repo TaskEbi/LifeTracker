@@ -16,9 +16,9 @@ import { useStore } from '../../../lib/createStore';
 import { H2 } from '../../../ui/i/bits';
 import { hourIn } from '../../../domain/fun/season';
 import { currentReview } from '../../../domain/hq/review';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { saveClose, useHq } from '../store';
-import { DiaryLine } from './Diary';
+import { DiaryLine } from '../DiaryLine';
 
 export function CloseDayRoom() {
   const today = useToday();

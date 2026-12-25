@@ -12,7 +12,7 @@ import { sectionInfo, SECTIONS } from '../../../domain/sections';
 import { useStore } from '../../../lib/createStore';
 import { H2, Source } from '../../../ui/i/bits';
 import { Sheet } from '../../../ui/i/Sheet';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { CAPSULE_LETTER_MAX, CAPSULE_REPLY_MAX, deadlinesOf, markCapsuleOpened, replyToCapsule, sealCapsule, takeSnapshot, useHq } from '../store';
 
 const PROMPTS = ['What are you worried about right now?', 'What do you hope has changed?', 'What would surprise you to hear?', 'What should you not forget?'];

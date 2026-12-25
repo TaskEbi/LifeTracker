@@ -10,7 +10,7 @@ import { addDays, shortDay } from '../../../domain/log/dates';
 import { useStore } from '../../../lib/createStore';
 import { H2, Picks, Source } from '../../../ui/i/bits';
 import { Sheet } from '../../../ui/i/Sheet';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { healNiggle, saveNiggle, useHq } from '../store';
 import { wearEvents } from '../wearEvents';
 

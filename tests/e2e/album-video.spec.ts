@@ -50,8 +50,11 @@ test('album: a short video as a memory: its still and length, playing it, a capt
   // kept in this browser across a reload, and it still plays
   await page.reload();
   await page.getByRole('button', { name: /^Memory 1, video/ }).click();
+  const viewer = page.getByRole('dialog', { name: 'Photo 1 of 1' });
+  await expect(viewer.locator('video')).toBeVisible();
+  await expect(viewer.getByRole('button', { name: 'Postcard' })).toHaveCount(0);
+  await viewer.getByRole('button', { name: 'Edit' }).click();
   const again = page.getByRole('dialog', { name: 'Video' });
-  await expect(again.locator('video')).toBeVisible();
   await again.getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText('Video removed')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Memory 1/ })).toHaveCount(0);

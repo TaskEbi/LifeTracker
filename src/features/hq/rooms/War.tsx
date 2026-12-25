@@ -10,7 +10,7 @@ import { formatMinutes } from '../../../domain/log/duration';
 import { sectionInfo } from '../../../domain/sections';
 import { useStore } from '../../../lib/createStore';
 import { accent, H2, Meter, Picks } from '../../../ui/i/bits';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { saveReview, tickBig, useHq } from '../store';
 import { occurrences } from '../../../domain/calendar/occurrences';
 

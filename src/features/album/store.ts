@@ -39,13 +39,13 @@ export function albumOf(st: DataState): AlbumState {
 }
 export const useAlbum = () => useStore(data, albumOf);
 
-/** Keep a photo for a day. Saved on this device first; uploaded by the sync loop when sync is on. */
-export async function addShot(file: Blob, date: string, role: ShotRole, caption = ''): Promise<Shot> {
+/** Keep a photo for a day. Saved on this device first; uploaded by the sync loop when sync is on. `at`: when it was taken, for old ones. */
+export async function addShot(file: Blob, date: string, role: ShotRole, caption = '', at = new Date().toISOString()): Promise<Shot> {
   const day = albumOf(data.get()).days.get(date);
   if (role === 'memory' && (day?.memories.length ?? 0) >= MEMORIES_PER_DAY) throw new Error(`A day holds ${MEMORIES_PER_DAY} memories`);
   const { path, blob } = await storePhotoBlob(file, EDGE[role]);
   const thumb = await thumbnail(blob, THUMB_MAX).catch(() => null);
-  const row = saveRecord(ALBUM_SECTION, SHOT_KIND, { date, role, path, thumb, caption: caption.trim().slice(0, CAPTION_MAX), star: false, at: new Date().toISOString() });
+  const row = saveRecord(ALBUM_SECTION, SHOT_KIND, { date, role, path, thumb, caption: caption.trim().slice(0, CAPTION_MAX), star: false, at });
   // A new face replaces the day's old one (soft-deleted, like any removal).
   if (role === 'face' && day?.face) retire([day.face, ...day.extraFaces].map((f) => f.id));
   return shotOf(row)!;
@@ -55,12 +55,12 @@ export async function addShot(file: Blob, date: string, role: ShotRole, caption 
  * Keep a video as a memory (read and checked by readClip first). Kept on this device as it is;
  * uploaded to its own private bucket by the sync loop when sync is on. Its thumbnail is a still.
  */
-export async function addClip(clip: Clip, date: string, caption = ''): Promise<Shot> {
+export async function addClip(clip: Clip, date: string, caption = '', at = new Date().toISOString()): Promise<Shot> {
   const day = albumOf(data.get()).days.get(date);
   if ((day?.memories.length ?? 0) >= MEMORIES_PER_DAY) throw new Error(`A day holds ${MEMORIES_PER_DAY} memories`);
   const path = await storeVideoBlob(clip.blob);
   const thumb = clip.poster ? await thumbnail(clip.poster, THUMB_MAX).catch(() => null) : null;
-  const row = saveRecord(ALBUM_SECTION, SHOT_KIND, { date, role: 'memory', media: 'video', dur: Math.round(clip.dur * 10) / 10, path, thumb, caption: caption.trim().slice(0, CAPTION_MAX), star: false, at: new Date().toISOString() });
+  const row = saveRecord(ALBUM_SECTION, SHOT_KIND, { date, role: 'memory', media: 'video', dur: Math.round(clip.dur * 10) / 10, path, thumb, caption: caption.trim().slice(0, CAPTION_MAX), star: false, at });
   return shotOf(row)!;
 }
 
@@ -76,6 +76,12 @@ const patch = (id: string, p: Record<string, unknown>) => {
 };
 
 export const setCaption = (id: string, caption: string) => patch(id, { caption: caption.trim().slice(0, CAPTION_MAX) });
+
+/** Favourites: any photo, as many as you like. Only rows you mark get the field. */
+export function toggleFav(id: string) {
+  const shot = albumOf(data.get()).shots.find((s) => s.id === id);
+  if (shot) patch(id, { fav: !shot.fav });
+}
 
 /** Make one memory the day's cover (and no other). */
 export function starShot(id: string) {

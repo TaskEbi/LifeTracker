@@ -1,26 +1,11 @@
 /** 五年日記: one line a day, the same question on the same date every year. */
-import { useEffect, useState } from 'react';
 import { useToday } from '../../../data/lt';
 import { diaryStreak, questionFor, sameDayBefore } from '../../../domain/hq/diary';
 import { longDay, shortDay } from '../../../domain/log/dates';
 import { H2 } from '../../../ui/i/bits';
-import { RoomHead } from '../HqView';
-import { saveDiary, useHq } from '../store';
-
-/** Today's question and your line; also used in closing the day. */
-export function DiaryLine({ date }: { date: string }) {
-  const hq = useHq();
-  const entry = hq.diary.find((e) => e.date === date);
-  const [text, setText] = useState(entry?.text ?? '');
-  useEffect(() => setText(entry?.text ?? ''), [entry?.text]);
-  return (
-    <label className="dy-line">
-      <span className="dy-q">{questionFor(date)}</span>
-      <textarea className="i-textarea" value={text} onChange={(e) => setText(e.target.value)} onBlur={() => text.trim() !== (entry?.text ?? '') && text.trim() && saveDiary(date, text)} placeholder="One line is enough" maxLength={1000} aria-label={questionFor(date)} />
-      {entry && text.trim() === entry.text && <small className="dy-saved">Saved</small>}
-    </label>
-  );
-}
+import { DiaryLine } from '../DiaryLine';
+import { RoomHead } from '../RoomHead';
+import { useHq } from '../store';
 
 export function DiaryRoom() {
   const today = useToday();

@@ -15,9 +15,10 @@ export function videoType(): string | null {
   return TYPES.find((t) => MediaRecorder.isTypeSupported?.(t)) ?? null;
 }
 
-async function bitmapOf(shot: Shot): Promise<ImageBitmap | null> {
+/** A photo's pixels: the full one, or its thumbnail when that can't be had. */
+export async function bitmapOf(shot: Shot): Promise<ImageBitmap | null> {
   try {
-    const blob = (await photoBlob(shot.path).catch(() => null)) ?? (shot.thumb ? await (await fetch(shot.thumb)).blob() : null);
+    const blob = (shot.video ? null : await photoBlob(shot.path).catch(() => null)) ?? (shot.thumb ? await (await fetch(shot.thumb)).blob() : null);
     return blob ? await createImageBitmap(blob) : null;
   } catch {
     return null;
@@ -26,10 +27,11 @@ async function bitmapOf(shot: Shot): Promise<ImageBitmap | null> {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function recordFaces(faces: Shot[], year: number, opts: { onProgress?: (done: number) => void; signal?: AbortSignal } = {}): Promise<{ blob: Blob; name: string }> {
+export async function recordFaces(faces: Shot[], year: number, opts: { onProgress?: (done: number) => void; signal?: AbortSignal; title?: string; /** How far along each face is, 0 to 1. */ along?: (shot: Shot, i: number) => number } = {}): Promise<{ blob: Blob; name: string }> {
   const type = videoType();
   if (!type) throw new Error('This browser can’t make videos');
   if (!faces.length) throw new Error('No faces to put in it');
+  const title = opts.title ?? String(year);
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -45,13 +47,14 @@ export async function recordFaces(faces: Shot[], year: number, opts: { onProgres
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#ffe9cf';
     ctx.textAlign = 'center';
-    ctx.font = '700 150px system-ui, sans-serif';
-    ctx.fillText(big, W / 2, H / 2);
+    ctx.font = `700 ${big.length > 5 ? 96 : 150}px system-ui, sans-serif`;
+    ctx.fillText(big, W / 2, H / 2, W - 60);
     ctx.fillStyle = '#ff8a3d';
     ctx.font = '500 34px ui-monospace, monospace';
     ctx.fillText(small, W / 2, H / 2 + 70);
   };
-  const frame = (bmp: ImageBitmap | null, shot: Shot) => {
+  const along = opts.along ?? ((s: Shot) => dayOfYear(s.date) / daysInYear(year));
+  const frame = (bmp: ImageBitmap | null, shot: Shot, i: number) => {
     ctx.fillStyle = '#0d0a09';
     ctx.fillRect(0, 0, W, H);
     if (bmp) {
@@ -65,7 +68,7 @@ export async function recordFaces(faces: Shot[], year: number, opts: { onProgres
     ctx.fillStyle = 'rgb(255 255 255 / 0.22)';
     ctx.fillRect(0, H - 6, W, 6);
     ctx.fillStyle = '#ff8a3d';
-    ctx.fillRect(0, H - 6, (W * dayOfYear(shot.date)) / daysInYear(year), 6);
+    ctx.fillRect(0, H - 6, W * along(shot, i), 6);
     ctx.textAlign = 'right';
     ctx.font = '600 38px ui-monospace, monospace';
     ctx.shadowColor = '#ff5a1f';
@@ -84,7 +87,7 @@ export async function recordFaces(faces: Shot[], year: number, opts: { onProgres
     }
   };
   rec.start(500);
-  await hold(() => card(String(year), `${faces.length} faces`), 1400);
+  await hold(() => card(title, `${faces.length} faces`), 1400);
   const ms = Math.max(83, frameMs(faces.length));
   // decode a few ahead so the pace holds
   const ahead = new Map<number, Promise<ImageBitmap | null>>();
@@ -99,7 +102,7 @@ export async function recordFaces(faces: Shot[], year: number, opts: { onProgres
       for (let k = 1; k <= 4; k++) void get(i + k);
       const t0 = performance.now();
       const bmp = await get(i)!;
-      frame(bmp, faces[i]);
+      frame(bmp, faces[i], i);
       bmp?.close();
       ahead.delete(i);
       opts.onProgress?.(i + 1);
@@ -107,7 +110,7 @@ export async function recordFaces(faces: Shot[], year: number, opts: { onProgres
     }
     // hold the last face a moment, then the end card
     await wait(700);
-    await hold(() => card(String(year), `${stamp(faces[0].date)} → ${stamp(faces.at(-1)!.date)}`), 1600);
+    await hold(() => card(title, `${stamp(faces[0].date)} → ${stamp(faces.at(-1)!.date)}`), 1600);
   } finally {
     rec.stop();
     stream.getTracks().forEach((t) => t.stop());
@@ -116,22 +119,5 @@ export async function recordFaces(faces: Shot[], year: number, opts: { onProgres
   await done;
   if (opts.signal?.aborted) throw new DOMException('Stopped', 'AbortError');
   const blob = new Blob(chunks, { type: type.split(';')[0] });
-  return { blob, name: `lifetracker-${year}-faces.${type.startsWith('video/mp4') ? 'mp4' : 'webm'}` };
-}
-
-/** Hand the file to the share sheet (Save Video on an iPhone), else download it. */
-export async function saveFile(blob: Blob, name: string): Promise<'shared' | 'downloaded'> {
-  const file = new File([blob], name, { type: blob.type });
-  if (navigator.canShare?.({ files: [file] })) {
-    await navigator.share({ files: [file], title: name });
-    return 'shared';
-  }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30_000);
-  return 'downloaded';
+  return { blob, name: `lifetracker-${title.toLowerCase().replace(/\s+/g, '-')}-faces.${type.startsWith('video/mp4') ? 'mp4' : 'webm'}` };
 }

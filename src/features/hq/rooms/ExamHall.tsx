@@ -10,7 +10,7 @@ import { shortDay } from '../../../domain/log/dates';
 import { useStore } from '../../../lib/createStore';
 import { H2, Picks } from '../../../ui/i/bits';
 import { subjectsOf } from '../../study/model';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { saveMock, useHq } from '../store';
 
 const KEY = 'lifetracker-mock';

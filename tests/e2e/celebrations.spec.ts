@@ -38,7 +38,9 @@ test('celebrations: previews from Settings are labelled and earn nothing', async
   const fx = page.locator('.fx[role="dialog"]');
   await expect(fx).toContainText('Preview — nothing earned');
   await expect(page.locator('.fx-sr')).toContainText('Preview, nothing earned. Level up');
-  await fx.getByRole('button', { name: 'Skip' }).click();
+  // Pressed at once: a slow machine can't hold a 3D scene still for a real tap before this one ends.
+  // "Skip all", in the same place, gets a real tap below.
+  await fx.getByRole('button', { name: 'Skip' }).dispatchEvent('click');
   await expect(fx).toHaveCount(0);
   await expect(page.getByRole('dialog', { name: 'What you earned' })).toHaveCount(0);
 

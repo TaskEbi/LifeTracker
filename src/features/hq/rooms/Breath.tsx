@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { BREATHS, breathAt } from '../../../domain/hq/body2';
 import { Chips } from '../../../ui/i/bits';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 
 const still = () => {
   try {
