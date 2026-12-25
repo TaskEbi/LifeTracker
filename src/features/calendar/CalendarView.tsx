@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChannelBar } from '../../app/Shell';
 import { navigate } from '../../app/router';
 import { openSheet } from '../../app/sheets';
-import { STATUS_LABEL } from '../plans/MarathonPanel';
+import { STATUS_LABEL } from '../plans/log';
 import { usePlanDay } from '../plans/plans';
 import { getSectionTopics, topicSectionMap, useToday } from '../../data/lt';
 import { data } from '../../data/store';

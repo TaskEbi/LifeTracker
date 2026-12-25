@@ -23,7 +23,7 @@ import { accent, Chips } from '../../ui/i/bits';
 import { hourIn } from '../../domain/fun/season';
 import { startFocus } from '../focus/focus';
 import { savedSound, setSound } from '../focus/sound';
-import { RitualRow } from './rooms/Rituals';
+import { RitualRow } from './RitualRow';
 import { deadlinesOf, saveCheckIn, tickBig, useHq } from './store';
 import './cards.css';
 

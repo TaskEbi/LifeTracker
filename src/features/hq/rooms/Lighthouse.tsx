@@ -20,7 +20,7 @@ import { Sheet } from '../../../ui/i/Sheet';
 import { bucketItems } from '../../bucket/actions';
 import { booksIn, linesIn } from '../../reading/actions';
 import { runMove, useMoves } from '../HomeCards';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { markNoteRead, NOTE_MAX, saveNote, saveOwnQuote, savedQuoteIds, toggleSavedQuote, useHq } from '../store';
 import './lighthouse.css';
 

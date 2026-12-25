@@ -29,8 +29,8 @@ test('every screen, with made-up data', async ({ page }, info) => {
     await page.waitForTimeout(1200);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (over > 1) problems.push(`${path}: ${over}px too wide`);
-    await page.screenshot({ path: `look/${info.project.name}/${name}.jpg`, type: 'jpeg', quality: 70, fullPage: true }).catch(async () => {
-      await page.screenshot({ path: `look/${info.project.name}/${name}.jpg`, type: 'jpeg', quality: 70 });
+    await page.screenshot({ path: `look/${info.project.name}/${name}.jpg`, type: 'jpeg', quality: 60, fullPage: true }).catch(async () => {
+      await page.screenshot({ path: `look/${info.project.name}/${name}.jpg`, type: 'jpeg', quality: 60 });
     });
   }
   expect([...errors, ...problems]).toEqual([]);

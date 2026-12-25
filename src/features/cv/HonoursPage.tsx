@@ -4,19 +4,13 @@
  */
 import { useMemo, useState } from 'react';
 import { openSheet } from '../../app/sheets';
-import { byDateDesc, dateLabel, FIELD_ICON, FIELDS, honourLine, honoursByYear, honourStats, LEVELS, type Field, type Honour, type Level } from '../../domain/cv/model';
+import { byDateDesc, dateLabel, FIELD_ICON, FIELDS, honoursByYear, honourStats, LEVELS, type Field, type Honour, type Level } from '../../domain/cv/model';
 import { H2, Meter } from '../../ui/i/bits';
 import { Empty, LifePage } from '../life/Frame';
+import { honoursLine } from './line';
 import { useCv } from './store';
 import './sheets';
 import './cv.css';
-
-/** One line for Home. */
-export function honoursLine(hs: Honour[]): string {
-  if (!hs.length) return 'Awards, prizes, results and certificates';
-  const latest = byDateDesc(hs, (h) => h.date)[0];
-  return `${hs.length} honour${hs.length === 1 ? '' : 's'} · latest ${honourLine(latest)}`;
-}
 
 const LV_SHORT: Record<Level, string> = { School: 'SCH', Regional: 'REG', National: 'NAT', International: 'INT' };
 

@@ -6,30 +6,23 @@ import { useMemo, type CSSProperties } from 'react';
 import { navigate, useRoute } from '../../app/router';
 import { openSheet } from '../../app/sheets';
 import { useToday } from '../../data/lt';
-import { data } from '../../data/store';
 import { toast } from '../../data/ui';
 import { shortDay } from '../../domain/log/dates';
 import { formatMinutes } from '../../domain/log/duration';
 import { logAsText, milestoneState, minutesByWeek, paceOf, quietDays, referenceList, TRUST, type EpqProject, type Milestone } from '../../domain/epq/model';
-import { useStore } from '../../lib/createStore';
 import { H2, Meter } from '../../ui/i/bits';
-import { addPlanMilestones, addUsualMilestones, epqIn, setSourceUsed, toggleMilestone, type EpqState } from './actions';
+import { addPlanMilestones, addUsualMilestones, setSourceUsed, toggleMilestone, type EpqState } from './actions';
+import { EPQ_KANJI, useEpq } from './door';
 import { PlanTab } from './PlanTab';
 import './sheets';
 import './epq.css';
 
-export const EPQ_KANJI = '探';
 const TABS = [
   { id: '', label: 'Project' },
   { id: 'plan', label: 'Plan' },
   { id: 'log', label: 'Production log' },
   { id: 'sources', label: 'Sources' },
 ] as const;
-
-export function useEpq(): EpqState {
-  const st = useStore(data, (s) => s);
-  return useMemo(() => epqIn(st), [st]);
-}
 
 const copy = (text: string, what: string) => {
   if (!navigator.clipboard) return toast(`Couldn’t copy: this browser doesn’t allow it`);
@@ -38,15 +31,6 @@ const copy = (text: string, what: string) => {
     () => toast(`Couldn’t copy the ${what.toLowerCase()}`),
   );
 };
-
-/** One line for the ways in (Study, Home): hours, words and the countdown. */
-export function epqLine(s: EpqState, today: string): string {
-  const p = s.project;
-  if (!p) return 'Set up your Extended Project: log, milestones, sources';
-  const minutes = s.sessions.reduce((a, x) => a + x.minutes, 0);
-  const days = p.deadline ? paceOf(0, 1, today, p.deadline, null).days : null;
-  return `${Math.round(minutes / 6) / 10}h of ${p.hoursTarget}h · ${(s.words.at(-1)?.words ?? 0).toLocaleString('en-GB')} of ${p.wordTarget.toLocaleString('en-GB')} words${days != null ? ` · D-${days}` : ''}`;
-}
 
 const logTime = (p: EpqProject | null) => openSheet({ type: 'study', subject: p?.subject ?? 'EPQ', minutes: 60 });
 

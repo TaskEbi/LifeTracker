@@ -17,7 +17,7 @@ import { accent, Chips, H2 } from '../../../ui/i/bits';
 import { createEvent, deleteEvent } from '../../calendar/actions';
 import { subjectsOf, topicOf, type HardTopic } from '../../study/model';
 import { minutesNow, useMoves } from '../HomeCards';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 
 const toMin = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 

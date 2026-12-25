@@ -13,7 +13,7 @@ import { playStyle } from '../../../ui/i/fx/celebrate';
 import { bucketItems } from '../../bucket/actions';
 import '../../progress/episode.css';
 import { booksIn } from '../../reading/actions';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { useHq } from '../store';
 
 const PANEL_MS = 4200;

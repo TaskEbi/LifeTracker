@@ -1648,6 +1648,45 @@ button.i-row:active {
   font-family: var(--f-mono);
   color: var(--fg-3);
 }
+/* most waits are over before you'd notice: say nothing for the first moment */
+.i-loading--late {
+  animation: i-late 0.2s 0.25s both;
+}
+@keyframes i-late {
+  from {
+    opacity: 0;
+  }
+}
+
+/* a screen that broke (app/Fault.tsx): the rest of the app carries on around it */
+.i-fault {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 12px;
+  min-height: 60dvh;
+  max-width: 34em;
+  padding: 24px 4px;
+}
+.i-fault__k {
+  font-size: 44px;
+  line-height: 1;
+  color: var(--sig);
+}
+.i-fault h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+.i-fault p {
+  margin: 0;
+  color: var(--fg-2);
+}
+.i-fault__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -12,7 +12,7 @@ import { shortDay } from '../../../domain/log/dates';
 import { useStore } from '../../../lib/createStore';
 import { Chips, H2, Source } from '../../../ui/i/bits';
 import { Sheet } from '../../../ui/i/Sheet';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { replaceGear, saveGear, useHq } from '../store';
 import { wearEvents } from '../wearEvents';
 

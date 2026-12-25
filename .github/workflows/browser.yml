@@ -55,6 +55,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps webkit
       - run: npx playwright test -c playwright.look.config.ts --reporter=list
+      - name: Pictures, as text
+        if: always()
+        run: node tests/look/print.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -8,7 +8,7 @@ import { shortDay } from '../../../domain/log/dates';
 import { sectionInfo } from '../../../domain/sections';
 import { useStore } from '../../../lib/createStore';
 import { accent, Chips, H2, Meter, Source } from '../../../ui/i/bits';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { deadlinesOf } from '../store';
 
 const hrs = (h: number) => (h >= 100 ? Math.round(h).toLocaleString('en-GB') : h >= 10 ? Math.round(h).toString() : (Math.round(h * 10) / 10).toString());

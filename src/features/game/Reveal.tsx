@@ -6,7 +6,7 @@ import { playStyle } from '../../ui/i/fx/celebrate';
 import { Robot } from '../../ui/i/bots/Robot';
 import { SKINS } from '../../domain/game/rewards';
 import { ItemThumb, lootLines, Rar } from './bits';
-import { ChestArt } from './GameView';
+import { ChestArt } from './ChestArt';
 import { showReveal, type Reveal } from './revealStore';
 import { getGame, openChest } from './store';
 import { useProgress } from '../../data/lt';

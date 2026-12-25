@@ -49,12 +49,6 @@ import './stage.css';
 const TABS = ['all', 'tests', 'games', 'notes'] as const;
 type Tab = '' | (typeof TABS)[number];
 
-/** One line for Home's More page. */
-export function stageHomeLine(st: DataState, shows: Show[], today: string): string {
-  const next = stageDays(st, today).find((d) => d.date >= today && !d.result);
-  return stageLine(shows, next ?? null, today);
-}
-
 const stamp = (d: string) => `'${d.slice(2, 4)} ${d.slice(5, 7)} ${d.slice(8, 10)}`;
 const stars = (n: number | null) => (n ? '★'.repeat(n) : '');
 const tc = (t: StageType) => ({ '--tc': STAGE_TYPES[t].c }) as CSSProperties;

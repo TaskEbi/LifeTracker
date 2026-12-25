@@ -1,75 +1,50 @@
-/** Route → screen. Each feature module owns its screen; the shell only looks them up here. */
-import { createElement, lazy, Suspense, type ComponentType } from 'react';
+/**
+ * Route → screen. Each feature module owns its screen; the shell only looks them up here. Screens load
+ * on demand (`lib/onDemand`), so opening the app only has to load Home; the light ones are then fetched
+ * quietly in the background (`preloadScreens`), so moving around never waits.
+ */
+import type { ComponentType } from 'react';
 import type { RouteName } from './router';
+import { onDemand, preloadAll } from '../lib/onDemand';
 import '../features/home/QuickSheet';
 import '../features/focus/FocusSheet';
-import { ViolinChannel } from '../features/violin/ViolinChannel';
-import { CalendarView } from '../features/calendar/CalendarView';
-import { TasksView } from '../features/tasks/TasksView';
-import { SleepChannel } from '../features/sleep/SleepChannel';
-import { ScreenChannel } from '../features/screen/ScreenChannel';
-import { GymChannel } from '../features/gym/GymChannel';
-import { SportsChannel } from '../features/sports/SportsChannel';
-import { StudyChannel } from '../features/study/StudyChannel';
-import { ChessChannel } from '../features/chess/ChessChannel';
-import { CodingChannel } from '../features/coding/CodingChannel';
-import { ProgressView } from '../features/progress/ProgressView';
-import { SettingsView } from '../features/settings/SettingsView';
-import { ActivityView } from '../features/log/ActivityView';
-import { BucketView } from '../features/bucket/BucketView';
-import { FutureChannel } from '../features/future/FutureChannel';
-import { ReadingChannel } from '../features/reading/ReadingChannel';
-import { MathsChannel } from '../features/maths/MathsChannel';
-import { HqView } from '../features/hq/HqView';
-import { GameView } from '../features/game/GameView';
-import { AlbumView } from '../features/album/AlbumView';
-import { MoodPage } from '../features/mood/MoodPage';
-import { MoneyPage } from '../features/money/MoneyPage';
-import { PeoplePage } from '../features/people/PeoplePage';
-import { MediaPage } from '../features/media/MediaPage';
-import { PlacesPage } from '../features/places/PlacesPage';
-import { StagePage } from '../features/stage/StagePage';
-import { HonoursPage } from '../features/cv/HonoursPage';
-import { CvPage } from '../features/cv/CvPage';
-import '../features/atlas/theme.css';
 
-/** Motion brings three.js with it, so it loads only when opened. */
-const MotionLazy = lazy(() => import('../features/motion/MotionPage'));
-const MotionView = () => createElement(Suspense, { fallback: createElement('p', { className: 'i-loading' }, 'MOTION · loading…') }, createElement(MotionLazy));
-
-/** The Atlas brings 195 countries, its maps and its games: its own chunk too. */
-const AtlasLazy = lazy(() => import('../features/atlas/AtlasPage'));
-const AtlasView = () => createElement(Suspense, { fallback: createElement('p', { className: 'i-loading' }, 'ATLAS · unrolling the maps…') }, createElement(AtlasLazy));
+const light = {
+  album: onDemand(() => import('../features/album/AlbumView').then((m) => m.AlbumView)),
+  progress: onDemand(() => import('../features/progress/ProgressView').then((m) => m.ProgressView)),
+  base: onDemand(() => import('../features/hq/HqView').then((m) => m.HqView)),
+  study: onDemand(() => import('../features/study/StudyChannel').then((m) => m.StudyChannel)),
+  violin: onDemand(() => import('../features/violin/ViolinChannel').then((m) => m.ViolinChannel)),
+  calendar: onDemand(() => import('../features/calendar/CalendarView').then((m) => m.CalendarView)),
+  tasks: onDemand(() => import('../features/tasks/TasksView').then((m) => m.TasksView)),
+  coding: onDemand(() => import('../features/coding/CodingChannel').then((m) => m.CodingChannel)),
+  sports: onDemand(() => import('../features/sports/SportsChannel').then((m) => m.SportsChannel)),
+  gym: onDemand(() => import('../features/gym/GymChannel').then((m) => m.GymChannel)),
+  chess: onDemand(() => import('../features/chess/ChessChannel').then((m) => m.ChessChannel)),
+  sleep: onDemand(() => import('../features/sleep/SleepChannel').then((m) => m.SleepChannel)),
+  screen: onDemand(() => import('../features/screen/ScreenChannel').then((m) => m.ScreenChannel)),
+  settings: onDemand(() => import('../features/settings/SettingsView').then((m) => m.SettingsView)),
+  log: onDemand(() => import('../features/log/ActivityView').then((m) => m.ActivityView)),
+  bucket: onDemand(() => import('../features/bucket/BucketView').then((m) => m.BucketView)),
+  future: onDemand(() => import('../features/future/FutureChannel').then((m) => m.FutureChannel)),
+  reading: onDemand(() => import('../features/reading/ReadingChannel').then((m) => m.ReadingChannel)),
+  maths: onDemand(() => import('../features/maths/MathsChannel').then((m) => m.MathsChannel)),
+  hangar: onDemand(() => import('../features/game/GameView').then((m) => m.GameView)),
+  mood: onDemand(() => import('../features/mood/MoodPage').then((m) => m.MoodPage)),
+  money: onDemand(() => import('../features/money/MoneyPage').then((m) => m.MoneyPage)),
+  people: onDemand(() => import('../features/people/PeoplePage').then((m) => m.PeoplePage)),
+  media: onDemand(() => import('../features/media/MediaPage').then((m) => m.MediaPage)),
+  places: onDemand(() => import('../features/places/PlacesPage').then((m) => m.PlacesPage)),
+  stage: onDemand(() => import('../features/stage/StagePage').then((m) => m.StagePage)),
+  honours: onDemand(() => import('../features/cv/HonoursPage').then((m) => m.HonoursPage)),
+  cv: onDemand(() => import('../features/cv/CvPage').then((m) => m.CvPage)),
+};
 
 export const sectionViews: Partial<Record<RouteName, ComponentType>> = {
-  violin: ViolinChannel,
-  calendar: CalendarView,
-  tasks: TasksView,
-  coding: CodingChannel,
-  sports: SportsChannel,
-  gym: GymChannel,
-  study: StudyChannel,
-  chess: ChessChannel,
-  sleep: SleepChannel,
-  screen: ScreenChannel,
-  progress: ProgressView,
-  settings: SettingsView,
-  log: ActivityView,
-  bucket: BucketView,
-  future: FutureChannel,
-  reading: ReadingChannel,
-  maths: MathsChannel,
-  base: HqView,
-  hangar: GameView,
-  album: AlbumView,
-  mood: MoodPage,
-  money: MoneyPage,
-  people: PeoplePage,
-  media: MediaPage,
-  places: PlacesPage,
-  stage: StagePage,
-  honours: HonoursPage,
-  cv: CvPage,
-  motion: MotionView,
-  atlas: AtlasView,
+  ...light,
+  // Motion brings three.js, the Atlas its maps and games: only when opened.
+  motion: onDemand(() => import('../features/motion/MotionPage').then((m) => m.default), 'MOTION · loading…'),
+  atlas: onDemand(() => import('../features/atlas/AtlasPage').then((m) => m.default), 'ATLAS · unrolling the maps…'),
 };
+
+export const preloadScreens = () => preloadAll(Object.values(light).map((v) => v.preload));

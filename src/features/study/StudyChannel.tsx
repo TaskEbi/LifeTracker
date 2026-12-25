@@ -19,7 +19,8 @@ import { isStudyDetail, LEVEL_LABEL, markOf, minutesBySubject, pct, STUDY_KINDS,
 import './study.css';
 import { StudyArt } from './Art';
 import { navigate, useRoute } from '../../app/router';
-import { EPQ_KANJI, EpqPage, epqLine, useEpq } from '../epq/EpqPage';
+import { EPQ_KANJI, epqLine, useEpq } from '../epq/door';
+import { EpqPage } from '../epq/EpqPage';
 import './theme.css';
 import { PAPERS_KANJI, usePapers } from '../papers/door';
 import { papersLine } from '../papers/actions';

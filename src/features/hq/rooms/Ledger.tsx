@@ -7,7 +7,7 @@ import { addDays, rangeLabel, weekStart } from '../../../domain/log/dates';
 import { sectionInfo } from '../../../domain/sections';
 import { useStore } from '../../../lib/createStore';
 import { accent, H2, Source } from '../../../ui/i/bits';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 
 const COLOR: Record<string, string> = { sleep: '#6d78d8', screen: '#8c8c8c', fixed: '#b98a5c', general: '#a58ec9', spare: '#2f2a24' };
 const lineColor = (id: string) => COLOR[id] ?? `var(--c-${id})`;

@@ -7,7 +7,7 @@ import { shortDay } from '../../../domain/log/dates';
 import { sectionInfo } from '../../../domain/sections';
 import { useStore } from '../../../lib/createStore';
 import { accent } from '../../../ui/i/bits';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 
 export function HallRoom() {
   const today = useToday();

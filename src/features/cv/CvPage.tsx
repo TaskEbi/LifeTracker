@@ -11,16 +11,10 @@ import { byDateDesc, cvText, dateLabel, ENTRY_KINDS, FIELD_ICON, honourLine, KIN
 import { H2, Meter } from '../../ui/i/bits';
 import { Empty, LifePage } from '../life/Frame';
 import { HonourRow, LevelTag } from './HonoursPage';
+import { cvLine } from './line';
 import { copy } from './sheets';
 import { useCv } from './store';
 import './cv.css';
-
-/** One line for Home. */
-export function cvLine(entries: Entry[]): string {
-  if (!entries.length) return 'School, activities, roles, projects and skills';
-  const on = entries.filter((e) => e.ongoing).length;
-  return `${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}${on ? ` · ${on} going now` : ''}`;
-}
 
 export function CvPage() {
   const route = useRoute();

@@ -41,7 +41,7 @@ import { useAlbum } from '../album/store';
 import { albumStreak, daysToReel, reelOpen } from '../../domain/album/album';
 import { reviewQueue } from '../../domain/hq/srs';
 import { roughToday } from '../../domain/hq/beacon';
-import { EPQ_KANJI, epqLine, useEpq } from '../epq/EpqPage';
+import { EPQ_KANJI, epqLine, useEpq } from '../epq/door';
 import { papersLine } from '../papers/actions';
 import { cardsDue, notesLine } from '../notes/actions';
 import { NOTES_KANJI, useCards, useNotes } from '../notes/door';

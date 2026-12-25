@@ -8,7 +8,7 @@ import { calibration, CONFIDENCES, isDue, MIN_FOR_VERDICT, type Calibration, typ
 import { addDays, dayCount, shortDay } from '../../../domain/log/dates';
 import { H2, Meter, Picks } from '../../../ui/i/bits';
 import { Sheet } from '../../../ui/i/Sheet';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { resolvePrediction, savePrediction, useHq } from '../store';
 
 const PROMPTS = [

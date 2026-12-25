@@ -2,14 +2,14 @@ import { useState, type CSSProperties } from 'react';
 import { registerSheet } from '../../app/sheetRegistry';
 import { closeSheet, openSheet, type SheetSpec } from '../../app/sheets';
 import { addDays, dayCount, shortDay, weekStart } from '../../domain/log/dates';
-import { fmtPace, halfForGoal, pacesFor, PHASE_CLEAR, PHASES, PLAN_WEEKS, raceDate, riegel, DAY_NAMES, courtNotes, type MarathonStatus, type PlanRun, type PlanSession, type PlanWeek, type SessionState } from '../../domain/plans/marathon';
+import { fmtPace, halfForGoal, pacesFor, PHASE_CLEAR, PHASES, PLAN_WEEKS, raceDate, riegel, DAY_NAMES, courtNotes, type MarathonStatus, type PlanSession, type PlanWeek, type SessionState } from '../../domain/plans/marathon';
 import { DEFAULT_HALF, fmtHms, GOAL_MAX, GOAL_MIN, parseHms, type MarathonPlanPref } from '../../domain/plans/types';
 import { H2, Stepper } from '../../ui/i/bits';
 import { Sheet } from '../../ui/i/Sheet';
-import { defaultStart, runMinutes, startMarathon, stopMarathon, updateMarathon, usePlanView } from './plans';
+import { defaultStart, startMarathon, stopMarathon, updateMarathon, usePlanView } from './plans';
+import { logRun, STATUS_LABEL } from './log';
 import './plans.css';
 
-export const STATUS_LABEL: Record<SessionState['status'], string> = { done: 'Done', missed: 'Missed', today: 'Today', upcoming: 'Planned' };
 const phaseStyle = (id: string) => ({ '--pc': `var(--pl-${id})` }) as CSSProperties;
 
 /** Digits that flip in when they change. */
@@ -25,10 +25,6 @@ export function FlipNum({ value, label }: { value: number | string; label?: stri
       ))}
     </span>
   );
-}
-
-export function logRun(run: PlanRun, goal: string) {
-  openSheet({ type: 'sports', sport: 'running', km: run.km, minutes: runMinutes(run, goal), planned: `${run.title} (week ${run.week})` });
 }
 
 function PaceTable({ goal }: { goal: string }) {

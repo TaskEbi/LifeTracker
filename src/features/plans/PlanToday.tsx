@@ -1,7 +1,7 @@
 import { navigate } from '../../app/router';
 import { dayCount, shortDay } from '../../domain/log/dates';
 import { PLAN_WEEKS, type PlanSession, type SessionStatus } from '../../domain/plans/marathon';
-import { logRun } from './MarathonPanel';
+import { logRun } from './log';
 import { usePlanView } from './plans';
 import './plans.css';
 

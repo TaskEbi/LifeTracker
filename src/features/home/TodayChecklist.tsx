@@ -17,7 +17,7 @@ import { sectionInfo } from '../../domain/sections';
 import { useStore } from '../../lib/createStore';
 import { accent } from '../../ui/i/bits';
 import { CheckInCard } from '../hq/HomeCards';
-import { DiaryLine } from '../hq/rooms/Diary';
+import { DiaryLine } from '../hq/DiaryLine';
 import { useHq, type HqState } from '../hq/store';
 import { playNight } from '../../app/specialMoments';
 import type { DataState } from '../../data/store';

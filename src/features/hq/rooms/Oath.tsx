@@ -13,7 +13,7 @@ import { sectionInfo } from '../../../domain/sections';
 import { useStore } from '../../../lib/createStore';
 import { Chips, H2, Picks } from '../../../ui/i/bits';
 import { Sheet } from '../../../ui/i/Sheet';
-import { RoomHead } from '../HqView';
+import { RoomHead } from '../RoomHead';
 import { payOath, saveOath, useHq } from '../store';
 
 const STAKES = ['No phone in bed for a week', 'Tell a friend I broke my word', 'Give £10 to a charity', 'An extra 5 km in the rain'];
