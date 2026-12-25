@@ -112,8 +112,9 @@ test('cosmos: the sky gathers while you are away; Ignite pays starlight that lig
 
 test('cosmos: the alignment, a bounty, research and the Orrery, kept after a reload', async ({ page }) => {
   // One Ignite done (so the Lab is open), a bounty already met, and dust to start research.
+  // Nothing is bought by itself, or the dust can be gone between seeing Start and pressing it.
   await seed(page, {
-    ignitesAll: 1, dust: 5e6, runDust: 5e6, life: 5e6, taps: 400,
+    ignitesAll: 1, dust: 5e6, runDust: 5e6, life: 5e6, taps: 400, auto: { bodies: false },
     bounties: [{ n: 1, k: 'taps', need: 100, from: 200, pay: 2 }, { n: 2, k: 'bodies', need: 50, from: 0, pay: 1 }, { n: 3, k: 'stars', need: 1, from: 0, pay: 2 }],
     bountyN: 3,
   });
