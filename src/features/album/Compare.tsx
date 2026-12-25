@@ -15,7 +15,7 @@ export function Compare({ faces }: { faces: Shot[] }) {
   const pick = (label: string, value: Shot, set: (id: string) => void) => (
     <label className="al-cmp__pick">
       <span>{label}</span>
-      <select className="i-select" value={value.id} onChange={(e) => set(e.target.value)}>
+      <select aria-label={label} className="i-select" value={value.id} onChange={(e) => set(e.target.value)}>
         {list.map((s) => (
           <option key={s.id} value={s.id}>
             {shortDay(s.date)} {s.date.slice(0, 4)}

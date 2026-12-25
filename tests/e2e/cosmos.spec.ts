@@ -225,12 +225,13 @@ test('cosmos: the Ladder above Transcend, and the Celestial Tree, kept after a r
 
 test('cosmos: challenges, relics and automation are kept', async ({ page }) => {
   // Well in: a Big Bang done, galaxies to spend, challenges and automation open.
+  // Nothing is bought by itself, or on a slow machine the challenge would win itself before it's checked.
   await seed(page, {
     dust: 4e40, runDust: 6e40, life: 3e60, gens: { net: 300, comet: 290, mill: 280, moon: 260, ring: 240, giant: 220, petal: 200, pulsar: 180 },
     light: 4e14, lightRun: 9e14, lightAll: 5e20, nodes: ['polaris', 'kindle', 'ember', 'prism', 'flare', 'chorus', 'cradle', 'vigil', 'halo'], ignites: 30,
     dark: 900, darkRun: 2000, darkAll: 5e13, voids: { density: 4, lumin: 3 }, collapses: 9,
     gal: 40, galRun: 60, galAll: 60, bangs: 3, relics: { mirror: 1 }, worn: ['mirror'], chals: { thin: 1, hands: 4 },
-    ignitesAll: 400, collapsesAll: 40, bangsAll: 3, taps: 500,
+    ignitesAll: 400, collapsesAll: 40, bangsAll: 3, taps: 500, auto: { bodies: false },
   });
   await page.goto('/hangar/cosmos');
   await expect(page.getByRole('group', { name: 'What you hold' })).toContainText('galaxies');

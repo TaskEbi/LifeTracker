@@ -3,7 +3,7 @@
  * pinch to look closer. From here a photo can be a favourite, be saved or shared, get words, or become
  * a postcard. Opened with the photos to go through: openPhotos(ids, id).
  */
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { navigate } from '../../app/router';
 import { loadSectionFonts } from '../../app/sectionLook';
 import { registerSheet } from '../../app/sheetRegistry';
@@ -55,7 +55,8 @@ function Viewer({ spec }: { spec: SheetSpec }) {
 
   useDialog(box, closeSheet, '');
   useEffect(() => loadSectionFonts('album'), []);
-  useEffect(() => {
+  // before the first paint, so a key pressed the moment it opens counts
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as Element | null)?.closest?.('video')) return; // the video's own keys
       if (e.key === 'ArrowRight') goRef.current(1);
