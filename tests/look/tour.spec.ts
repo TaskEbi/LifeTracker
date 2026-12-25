@@ -44,6 +44,8 @@ for (let part = 0; part * PART < SCREENS.length; part++) test(`every screen, wit
   await page.clock.setFixedTime(NOW);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`${new URL(page.url()).pathname}: ${e.message}`));
+  // nothing made-up goes to a real service: Chess.com says it doesn't know the player
+  await page.route('https://api.chess.com/**', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
   await seedSample(page);
   const before = await stored(page);
   const problems: string[] = [];
@@ -74,6 +76,11 @@ test('the album’s sheets, with made-up data', async ({ page }, info) => {
     await page.screenshot({ path: `look/${info.project.name}/${name}.jpg`, type: 'jpeg', quality: 60 });
   };
   const dialog = page.getByRole('dialog');
+  /** The made picture stands clear of the words under it. */
+  const clear = async () => {
+    const [pic, words] = [await dialog.getByRole('img').boundingBox(), await dialog.getByText('Made on this device').boundingBox()];
+    expect(pic!.y + pic!.height).toBeLessThanOrEqual(words!.y);
+  };
   await page.goto('/album/day/2026-12-24');
   await page.getByRole('button', { name: /^Memory 2/ }).click();
   await snap('sheet-viewer');
@@ -82,9 +89,11 @@ test('the album’s sheets, with made-up data', async ({ page }, info) => {
   await dialog.getByRole('button', { name: 'Save' }).click();
   await dialog.getByRole('button', { name: 'Postcard' }).click();
   await expect(dialog.getByRole('img')).toBeVisible();
+  await clear();
   await snap('sheet-postcard');
   await dialog.getByRole('button', { name: 'Tall' }).click();
   await expect(dialog.getByRole('img')).toBeVisible();
+  await clear();
   await snap('sheet-postcard-tall');
   await page.goto('/album/sheet');
   await page.getByRole('button', { name: 'Bring in old photos' }).click();
@@ -96,10 +105,12 @@ test('the album’s sheets, with made-up data', async ({ page }, info) => {
   await page.goto('/album/reel');
   await page.getByRole('button', { name: 'November poster' }).click();
   await expect(dialog.getByRole('img')).toBeVisible();
+  await clear();
   await snap('sheet-poster');
   await dialog.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: 'Play November' }).click();
   await page.waitForTimeout(2600);
+  expect(await page.locator('.al-rl__title h2').evaluate((h) => h.scrollWidth <= h.clientWidth && h.offsetWidth <= h.parentElement!.clientWidth)).toBe(true);
   await snap('month-reel');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');

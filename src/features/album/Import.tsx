@@ -100,6 +100,12 @@ function Import() {
       const file = files[f.i];
       const at = f.taken ? takenAt(f.taken) : undefined;
       try {
+        // a face from another device may have arrived since the plan was made: never put one over it
+        if (role === 'face' && albumOf(data.get()).days.get(date)?.face) {
+          failed.push({ name: file.name, why: 'that day already has a face' });
+          setStep({ k: 'adding', done: added + failed.length, of: jobs.length });
+          continue;
+        }
         if (isVideoFile(file)) await addClip(await readClip(file), date, '', at);
         else await addShot(file, date, role, '', at);
         added++;

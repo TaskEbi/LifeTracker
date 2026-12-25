@@ -702,3 +702,17 @@ Asked for: a section with all past achievements, and one like a résumé logging
 - Both are life pages (Home → More), next to Stage.
 - **Data:** `lt_records` kinds `cv_honour` and `cv_entry` under the cabinet section (see AGENTS.md). No migration, no XP. Not linked to Future's Common App activity list (10 + 5, kept separately).
 - Verified: 13 new unit tests (`cv.test.ts`: fuzzy dates, reading rows, spans, sorting, stats, CV text, import planning with aliases, links within a block, re-pasting, partial updates, ids from the app, removes, deleted rows revived, export round trip), typecheck; in WebKit at iPhone size the new `cv.spec.ts` (an honour by hand, a block pasted and pasted again, the CV entry with its honour, a skill, the timeline, kept after a reload, the More line) and the every-screen sweep with the three new addresses. Screens checked in screenshots.
+
+## M68 · A bigger Album, a lighter start (done)
+Asked for: a general revamp, "improving it in all ways possible", with any new features. What was chosen was mine.
+- **The viewer:** tap any photo in the Album for it full screen: swipe or arrow keys, pinch or double-tap to zoom, a heart for favourites, edit, save or share, and the day it came from.
+- **Find 探 (`/album/find`):** search captions and dates, filter by favourites, captioned, videos and faces, and Surprise me for a memory from any day.
+- **Look back:** a card on Home, and a row in the Album, with a week, a month, 100 days, six months and one or more years ago, when there's a photo.
+- **Bring in old photos** (Contact sheet): pick many at once; each goes to the day it was taken (read from the photo on the device; undated ones can be given a day), with a plan to check before anything is saved. A day's own photos are never replaced.
+- **Month reels, posters and Then and now** (Reel): a short reel and a poster for each month with photos, and a slider between two faces.
+- **Postcards** (viewer → Postcard): a photo as a card or a tall story, drawn on the device; nothing leaves it unless shared.
+- **The rest of the day:** each Album day lists what else was logged. **Today on film** joins Home's checklist.
+- **A lighter start:** screens and sheets load when they're opened: the first script went from 1,713 kB to 781 kB. Album photos taken on another device are kept after they're first seen (the last 400, forgotten on signing out), so they open at once and work offline.
+- **Sturdier:** a crash stays on its own screen with a way back; a new version waits for a safe moment; sheets take, keep and return focus and close with Escape.
+- **Browser tests on GitHub** (`docs/testing.md`), with a picture of every screen.
+- **Data:** the same `album_shot` rows with one optional field, `fav`. No migration, no XP. Old rows are read as they are.
