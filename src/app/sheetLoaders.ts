@@ -9,7 +9,10 @@ export const sheetLoaders: Record<string, () => Promise<unknown>> = {};
 
 const from = (load: () => Promise<unknown>, ...types: string[]) => types.forEach((t) => (sheetLoaders[t] = load));
 
+from(() => import('../features/album/CardSheet'), 'album-card');
+from(() => import('../features/album/Import'), 'album-import');
 from(() => import('../features/album/ShotSheet'), 'album-shot');
+from(() => import('../features/album/Viewer'), 'album-view');
 from(() => import('../features/bucket/BucketSheet'), 'bucket');
 from(() => import('../features/calendar/EventSheet'), 'event', 'copyweek');
 from(() => import('../features/chess/ChessChannel'), 'chess', 'chess-user');

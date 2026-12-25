@@ -1,4 +1,5 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { useDialog } from './useDialog';
 
 interface Props {
   title: string;
@@ -15,38 +16,7 @@ interface Props {
 /** Bottom sheet on a phone, centred dialog on a laptop. Escape and the scrim close it. */
 export function Sheet({ title, onClose, children, footer, steps, step = 1, accent }: Props) {
   const box = useRef<HTMLDivElement>(null);
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
-
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    const first = box.current?.querySelector<HTMLElement>('[data-autofocus], input, textarea, select, button:not(.i-sheet__x)');
-    (first ?? box.current)?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        closeRef.current();
-      }
-      if (e.key === 'Tab' && box.current) {
-        const f = [...box.current.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((el) => !el.hasAttribute('disabled'));
-        if (!f.length) return;
-        if (e.shiftKey && document.activeElement === f[0]) {
-          e.preventDefault();
-          f[f.length - 1].focus();
-        } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) {
-          e.preventDefault();
-          f[0].focus();
-        }
-      }
-    };
-    document.addEventListener('keydown', onKey, true);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey, true);
-      document.body.style.overflow = '';
-      prev?.focus?.({ preventScroll: true });
-    };
-  }, []);
+  useDialog(box, onClose);
 
   const style = accent ? ({ '--c': `var(--c-${accent})` } as CSSProperties) : undefined;
   return (

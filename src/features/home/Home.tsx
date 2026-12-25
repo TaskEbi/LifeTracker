@@ -37,6 +37,7 @@ import { HideoutDock } from '../hq/HideoutDock';
 import { ROOMS, useRoomStatus, type RoomId } from '../hq/rooms';
 import { TodayChecklist } from './TodayChecklist';
 import { useHq } from '../hq/store';
+import { FlashbackCard } from '../album/FlashbackCard';
 import { useAlbum } from '../album/store';
 import { albumStreak, daysToReel, reelOpen } from '../../domain/album/album';
 import { reviewQueue } from '../../domain/hq/srs';
@@ -371,6 +372,7 @@ function TodayPage() {
           </div>
         )}
         <BookendCard morningOnly />
+        <FlashbackCard />
         <Hero rows={rows} />
       </div>
 

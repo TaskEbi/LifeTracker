@@ -18,7 +18,8 @@ import { addDays, monthStart, weekStart } from '../domain/log/dates';
 import { currentBoss } from '../domain/progress/boss';
 import { useStore } from '../lib/createStore';
 import { celebrate, fxPrefs, fxStore } from '../ui/i/fx/celebrate';
-import { checklistRows, loggedToday, useChecklist } from '../features/home/TodayChecklist';
+import { loggedOn } from '../data/logged';
+import { checklistRows, useChecklist } from '../features/home/TodayChecklist';
 import { hqOf, useHq } from '../features/hq/store';
 
 const KEY = 'lifetracker-special';
@@ -68,7 +69,7 @@ export function specialFor(type: SpecialType, st: DataState, today: string, hour
   const sleep = getSleepSchedule();
   switch (type) {
     case 'morning': {
-      const rows = checklistRows(st, hqOf(st), today, hour, loggedToday(st, today));
+      const rows = checklistRows(st, hqOf(st), today, hour, loggedOn(st, today));
       return { type, date: today, wake: nightPlan(addDays(today, -1), sleep).wake, todo: rows.filter((r) => !r.done && !r.later).length };
     }
     case 'night':

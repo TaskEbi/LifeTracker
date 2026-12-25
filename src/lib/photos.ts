@@ -171,6 +171,40 @@ async function uploadPendingVideos(): Promise<void> {
   }
 }
 
+/**
+ * Album photos taken on another device, kept here after they've been seen once: they open at once and
+ * work offline. A cache only (the originals are in the bucket), so it is bounded, the oldest go first,
+ * and the browser may drop it. This device's own photos are in IndexedDB and never touched by it.
+ */
+const KEPT = 'lifetracker-photos';
+const KEPT_MAX = 400;
+const keepable = (path: string) => path.startsWith('album/') && typeof caches !== 'undefined';
+const keptKey = (path: string) => `/kept-photo/${encodeURIComponent(path)}`;
+
+async function keptPhoto(path: string): Promise<Blob | null> {
+  if (!keepable(path)) return null;
+  try {
+    const hit = await (await caches.open(KEPT)).match(keptKey(path));
+    return hit ? await hit.blob() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function keepPhoto(path: string, blob: Blob): Promise<void> {
+  try {
+    const cache = await caches.open(KEPT);
+    await cache.put(keptKey(path), new Response(blob, { headers: { 'content-type': blob.type } }));
+    const keys = await cache.keys(); // oldest first
+    for (const k of keys.slice(0, Math.max(0, keys.length - KEPT_MAX))) await cache.delete(k);
+  } catch {
+    /* no room, or private browsing: it's fetched again next time */
+  }
+}
+
+/** Forget them, when signing out. */
+export const forgetKeptPhotos = () => (typeof caches === 'undefined' ? Promise.resolve(false) : caches.delete(KEPT).catch(() => false));
+
 const urlCache = new Map<string, Promise<string | null>>();
 
 /** A displayable URL for an image_path, cached like useImagePath's. */
@@ -191,6 +225,16 @@ async function resolve(path: string): Promise<string | null> {
   const local = await s?.db.getBlob(path).catch(() => undefined);
   if (local) return URL.createObjectURL(local);
   if (path.startsWith('local:') || !supabase) return null;
+  const kept = await keptPhoto(path);
+  if (kept) return URL.createObjectURL(kept);
+  if (keepable(path)) {
+    // One request instead of two (no signed link first), and the copy stays for next time.
+    const { data: blob } = await supabase.storage.from(bucketOf(path)).download(path);
+    if (blob) {
+      void keepPhoto(path, blob);
+      return URL.createObjectURL(blob);
+    }
+  }
   const { data: signed } = await supabase.storage.from(bucketOf(path)).createSignedUrl(path, 60 * 60 * 6);
   return signed?.signedUrl ?? null;
 }
@@ -219,6 +263,9 @@ export async function photoBlob(path: string): Promise<Blob | null> {
   const local = await s?.db.getBlob(path);
   if (local) return local;
   if (!supabase || path.startsWith('local:')) return null;
+  const kept = await keptPhoto(path);
+  if (kept) return kept;
   const { data: blob } = await supabase.storage.from(bucketOf(path)).download(path);
+  if (blob && keepable(path)) void keepPhoto(path, blob);
   return blob ?? null;
 }

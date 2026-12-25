@@ -106,7 +106,7 @@ export async function seedSample(page: Page) {
       n++;
       if (i % 9 !== 4 && i !== 0) await shot(n, d, 'face', i % 14 === 3 ? { caption: 'Tired, but the run was good' } : {});
       const count = i < 14 ? [2, 5, 3, 1, 4, 2, 8][i % 7] : [0, 1, 0, 2, 1, 0, 3][i % 7];
-      for (let k = 0; k < count; k++) await shot(n * 10 + k, d, 'memory', { caption: (n + k) % 2 ? WORDS[(n + k) % WORDS.length] : '', star: k === 1 });
+      for (let k = 0; k < count; k++) await shot(n * 10 + k, d, 'memory', { caption: (n + k) % 2 ? WORDS[(n + k) % WORDS.length] : '', star: k === 1, ...((n + k) % 5 === 0 ? { fav: true } : {}) });
     }
     // a year ago and a hundred days ago, for looking back
     await shot(9001, '2025-12-25', 'memory', { caption: 'Christmas lights', keep: true });

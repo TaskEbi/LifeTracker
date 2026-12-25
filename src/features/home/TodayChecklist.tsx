@@ -5,9 +5,9 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { navigate } from '../../app/router';
 import { openSheet } from '../../app/sheets';
-import { progressInput, useToday } from '../../data/lt';
+import { useToday } from '../../data/lt';
+import { loggedOn, type Logged } from '../../data/logged';
 import { data } from '../../data/store';
-import type { SectionId } from '../../data/types';
 import { weatherOf } from '../../domain/hq/checkin';
 import { closingDate, isClosingTime, questionFor } from '../../domain/hq/diary';
 import { appliesOn } from '../../domain/hq/rituals';
@@ -19,10 +19,11 @@ import { accent } from '../../ui/i/bits';
 import { CheckInCard } from '../hq/HomeCards';
 import { DiaryLine } from '../hq/DiaryLine';
 import { useHq, type HqState } from '../hq/store';
+import { albumOf } from '../album/store';
 import { playNight } from '../../app/specialMoments';
 import type { DataState } from '../../data/store';
 
-export type RowId = 'mood' | 'question' | 'activity' | 'sleep' | 'rituals' | 'tasks' | 'screen' | 'close';
+export type RowId = 'mood' | 'question' | 'activity' | 'sleep' | 'rituals' | 'tasks' | 'screen' | 'photo' | 'close';
 
 export interface Row {
   id: RowId;
@@ -32,34 +33,12 @@ export interface Row {
   done: boolean;
   /** Not expected yet (screen time before the evening): shown, but not counted as missing. */
   later?: boolean;
+  /** Nice to have: shown and tickable, but never counted as missing. */
+  extra?: boolean;
   /** Opens inside the list instead of going somewhere. */
   inline?: boolean;
   go?: () => void;
   c?: string;
-}
-
-export interface Logged {
-  section: SectionId | null;
-  name: string;
-  minutes: number;
-  count: number;
-}
-
-/** Everything in the Daily Log today, by section (topics no section uses are listed by name). */
-export function loggedToday(st: DataState, today: string): Logged[] {
-  const input = progressInput(st, today);
-  const by = new Map<string, Logged>();
-  for (const e of input.entries) {
-    if (e.date !== today) continue;
-    const section = input.topicSection.get(e.topic_id) ?? null;
-    const key = section ?? `topic:${e.topic_id}`;
-    const name = section ? sectionInfo(section).name : (st.log_topics.get(e.topic_id)?.name ?? 'Other');
-    const cur = by.get(key) ?? { section, name, minutes: 0, count: 0 };
-    cur.minutes += e.minutes;
-    cur.count += 1;
-    by.set(key, cur);
-  }
-  return [...by.values()].sort((a, b) => b.minutes - a.minutes);
 }
 
 /** The checklist's rows, worked out from the records. */
@@ -137,6 +116,22 @@ export function checklistRows(st: DataState, hq: HqState, today: string, hour: n
     go: () => openSheet({ type: 'screen', date: today }),
     c: 'var(--c-screen)',
   });
+  // only once the Album is in use, and never as something you owe
+  const album = albumOf(st);
+  if (album.shots.length) {
+    const day = album.days.get(today);
+    const n = day?.memories.length ?? 0;
+    const has = [day?.face ? 'face' : null, n ? `${n} ${n === 1 ? 'memory' : 'memories'}` : null].filter(Boolean).join(' · ');
+    out.push({
+      id: 'photo',
+      label: 'Today on film',
+      detail: has ? has.charAt(0).toUpperCase() + has.slice(1) : 'One photo to remember it by',
+      done: !!has,
+      extra: true,
+      go: () => navigate('album'),
+      c: '#ff4a2a',
+    });
+  }
   if (evening)
     out.push({
       id: 'close',
@@ -154,9 +149,9 @@ export function useChecklist() {
   const st = useStore(data, (s) => s);
   const hq = useHq();
   const hour = hourIn(st.settings.log_timezone);
-  const logged = useMemo(() => loggedToday(st, today), [st, today]);
+  const logged = useMemo(() => loggedOn(st, today), [st, today]);
   const rows = useMemo(() => checklistRows(st, hq, today, hour, logged), [st, hq, today, hour, logged]);
-  const counted = rows.filter((r) => !r.later);
+  const counted = rows.filter((r) => !r.later && !r.extra);
   const done = counted.filter((r) => r.done).length;
   return { today, hour, evening: isClosingTime(hour), logged, rows, counted: counted.length, done, allDone: done === counted.length, ready: st.ready };
 }
@@ -221,7 +216,7 @@ export function TodayChecklist() {
           {visible.map((r) => {
             const expanded = open === r.id;
             return (
-              <li key={r.id} className={`h-tdl__row${r.done ? ' is-done' : ''}${r.later ? ' is-later' : ''}`} style={r.c ? ({ '--c': r.c } as CSSProperties) : undefined}>
+              <li key={r.id} className={`h-tdl__row${r.done ? ' is-done' : ''}${r.later || (r.extra && !r.done) ? ' is-later' : ''}`} style={r.c ? ({ '--c': r.c } as CSSProperties) : undefined}>
                 <button
                   type="button"
                   className="h-tdl__btn"
@@ -234,7 +229,7 @@ export function TodayChecklist() {
                   <span className="h-tdl__t">
                     <b>
                       {r.label}
-                      <span className="i-sr">{r.done ? ', recorded' : r.later ? ', later' : ', not recorded yet'}</span>
+                      <span className="i-sr">{r.done ? ', recorded' : r.extra ? ', optional' : r.later ? ', later' : ', not recorded yet'}</span>
                     </b>
                     <small>{r.detail}</small>
                   </span>

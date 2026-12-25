@@ -3,7 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 /** End-to-end checks in WebKit (Safari's engine) at iPhone size, against the local-only dev build. */
 export default defineConfig({
   testDir: 'tests/e2e',
-  timeout: 60_000,
+  timeout: process.env.CI ? 120_000 : 60_000,
+  // GitHub's machines draw canvases in software, so a busy screen can take a few seconds to answer there.
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   use: {
     baseURL: 'http://localhost:5174',
     ...devices['iPhone 15'],

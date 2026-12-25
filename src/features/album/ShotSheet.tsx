@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { registerSheet } from '../../app/sheetRegistry';
-import { closeSheet, type SheetSpec } from '../../app/sheets';
+import { closeSheet, openSheet, type SheetSpec } from '../../app/sheets';
 import { data } from '../../data/store';
 import { CAPTION_MAX, stamp } from '../../domain/album/album';
 import { longDay } from '../../domain/log/dates';
@@ -24,7 +24,9 @@ function ShotSheet({ spec }: { spec: SheetSpec }) {
   const kind = face ? 'Face' : shot.video ? 'Video' : 'Memory';
   const save = () => {
     if (caption.trim() !== shot.caption) setCaption(shot.id, caption);
-    closeSheet();
+    // opened from the viewer: back to the photo
+    if (spec.back) openSheet(spec.back as SheetSpec);
+    else closeSheet();
   };
   return (
     <Sheet
