@@ -83,8 +83,10 @@ test('the album’s sheets, with made-up data', async ({ page }, info) => {
   };
   await page.goto('/album/day/2026-12-24');
   await page.getByRole('button', { name: /^Memory 2/ }).click();
+  await expect(dialog.getByRole('button', { name: 'Edit' })).toBeVisible();
   await snap('sheet-viewer');
   await dialog.getByRole('button', { name: 'Edit' }).click();
+  await expect(dialog.getByRole('button', { name: 'Delete' })).toBeVisible();
   await snap('sheet-edit');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await dialog.getByRole('button', { name: 'Postcard' }).click();
@@ -97,6 +99,7 @@ test('the album’s sheets, with made-up data', async ({ page }, info) => {
   await snap('sheet-postcard-tall');
   await page.goto('/album/sheet');
   await page.getByRole('button', { name: 'Bring in old photos' }).click();
+  await expect(dialog).toBeVisible();
   await snap('sheet-import');
   const files = ['IMG_20261111_120000.png', 'IMG_20260203_120000.png', 'scan.png'].map((name) => ({ name, mimeType: 'image/png', buffer: png(120, 90, [200, 90, 60]) }));
   await dialog.getByLabel('Choose old photos').setInputFiles(files);

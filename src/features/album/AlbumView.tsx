@@ -4,9 +4,10 @@
  * /album/find every photo with a search, /album/reel the year's reel (opens on 31 Dec; a labelled
  * sneak peek before that), the finished months' reels, and then and now.
  */
-import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ChannelBar } from '../../app/Shell';
 import { navigate, useRoute } from '../../app/router';
+import { sheetLoaders } from '../../app/sheetLoaders';
 import { openSheet } from '../../app/sheets';
 import { useToday } from '../../data/lt';
 import { data } from '../../data/store';
@@ -31,6 +32,7 @@ import {
 import { dayShots, flashbacks, monthsOnFilm, MONTH_REEL_MIN } from '../../domain/album/recall';
 import { addDays, daysBetween, isDate, longDay, monthEnd, relativeDay, shortDay, weekdayIndex } from '../../domain/log/dates';
 import { useStore } from '../../lib/createStore';
+import { preloadAll } from '../../lib/onDemand';
 import { HomeLink } from '../../ui/i/ChannelHead';
 import { AlbumArt } from './Art';
 import { FaceCamera } from './Camera';
@@ -64,6 +66,8 @@ export function AlbumView() {
   const route = useRoute();
   const today = useToday();
   const { days, shots } = useAlbum();
+  // a tap on a print should open it at once: fetch the viewer and its sheets while the page is being looked at
+  useEffect(() => preloadAll(['album-view', 'album-shot', 'album-card', 'album-import'].map((t) => sheetLoaders[t]), 300), []);
   const tab = TABS.find((t) => t.id && t.id === route.rest[0])?.id ?? '';
   const dayParam = route.rest[0] === 'day' && isDate(route.rest[1]) && route.rest[1] <= today ? route.rest[1] : null;
   const streak = useMemo(() => albumStreak(days.keys(), today), [days, today]);

@@ -6,6 +6,7 @@
 import type { ComponentType } from 'react';
 import type { RouteName } from './router';
 import { onDemand, preloadAll } from '../lib/onDemand';
+import { sheetLoaders } from './sheetLoaders';
 import '../features/home/QuickSheet';
 import '../features/focus/FocusSheet';
 
@@ -47,4 +48,7 @@ export const sectionViews: Partial<Record<RouteName, ComponentType>> = {
   atlas: onDemand(() => import('../features/atlas/AtlasPage').then((m) => m.default), 'ATLAS · unrolling the maps…'),
 };
 
-export const preloadScreens = () => preloadAll(Object.values(light).map((v) => v.preload));
+/** The windows opened most from Home and the log button; the rest load with their screens or when asked for. */
+const DAILY_SHEETS = ['album-view', 'task', 'event', 'sleep', 'violin', 'gym-log', 'reading', 'maths'];
+
+export const preloadScreens = () => preloadAll([...DAILY_SHEETS.map((t) => sheetLoaders[t]), ...Object.values(light).map((v) => v.preload)]);

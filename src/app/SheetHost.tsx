@@ -28,7 +28,12 @@ export function SheetHost() {
   }, [type]);
   if (!spec) return null;
   const C = sheetRegistry.get(spec.type);
-  if (!C) return null;
+  if (!C)
+    return sheetLoaders[spec.type] ? (
+      <p className="i-opening" role="status">
+        Opening…
+      </p>
+    ) : null;
   const key = JSON.stringify(spec);
   return (
     <Fault

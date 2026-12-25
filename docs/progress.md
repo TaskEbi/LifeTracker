@@ -712,7 +712,8 @@ Asked for: a general revamp, "improving it in all ways possible", with any new f
 - **Month reels, posters and Then and now** (Reel): a short reel and a poster for each month with photos, and a slider between two faces.
 - **Postcards** (viewer → Postcard): a photo as a card or a tall story, drawn on the device; nothing leaves it unless shared.
 - **The rest of the day:** each Album day lists what else was logged. **Today on film** joins Home's checklist.
-- **A lighter start:** screens and sheets load when they're opened: the first script went from 1,713 kB to 781 kB. Album photos taken on another device are kept after they're first seen (the last 400, forgotten on signing out), so they open at once and work offline.
+- **A lighter start:** screens and sheets load when they're opened: the first script went from 1,713 kB to 818 kB. Album photos taken on another device are kept after they're first seen (the last 400, forgotten on signing out), so they open at once and work offline.
 - **Sturdier:** a crash stays on its own screen with a way back; a new version waits for a safe moment; sheets take, keep and return focus and close with Escape.
 - **Browser tests on GitHub** (`docs/testing.md`), with a picture of every screen.
 - **Data:** the same `album_shot` rows with one optional field, `fav`. No migration, no XP. Old rows are read as they are.
+- **Verified:** 982 unit tests, typecheck and build; the browser tests and a picture of every screen on GitHub at phone and desktop size, in WebKit, with made-up data, including saved rows compared before and after the tour. Not checked: a real iPhone, a signed-in account, real photos.
